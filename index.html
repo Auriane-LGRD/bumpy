@@ -4,15 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bumpy, scanner grossesse</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7b2d8e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: tendre, calme, rassurant, jamais alarmiste ni médical.
    IDEA: une étiquette de produit retournée, avec une pastille de verdict comme un macaron.
    PICTURE: le gros bouton photo en forme de ventre arrondi, puis la carte verdict.
-   COLOUR and TYPE: blanc, prune profonde, accent pêche ; feux vert/ambre/rouge réservés au verdict. Figtree.
+   COLOUR and TYPE: blanc, violet baie, rose tendre (même DA que le logo) ; feux vert/ambre/rouge réservés au verdict. Figtree.
    LAYOUT: une colonne de téléphone, 560px max, action en haut, verdict, historique, sources. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17131c);--ink:light-dark(#241b2f,#f3eef7);--soft:light-dark(#6d6478,#b9afc4);--line:light-dark(#ece6f1,#2e2638);--card:light-dark(#faf7fc,#211b29);--plum:light-dark(#5b2a6e,#d8b4ea);--peach:light-dark(#ffd9c7,#4a2c2a);--ok:light-dark(#1d7a50,#6fd3a2);--okbg:light-dark(#e6f5ec,#15301f);--warn:light-dark(#9a5b00,#f3c066);--warnbg:light-dark(#fff3dc,#3a2c12);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fde8e6,#3d1715);--unk:light-dark(#55506a,#c9c3d6);--unkbg:light-dark(#eeedf3,#29263a)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17131c);--ink:light-dark(#241b2f,#f3eef7);--soft:light-dark(#6d6478,#b9afc4);--line:light-dark(#f2e1ec,#35263d);--card:light-dark(#fdf5fa,#241a2b);--plum:light-dark(#7b2d8e,#e7b6f2);--peach:light-dark(#ffcfe4,#4d2141);--ok:light-dark(#1d7a50,#6fd3a2);--okbg:light-dark(#e6f5ec,#15301f);--warn:light-dark(#9a5b00,#f3c066);--warnbg:light-dark(#fff3dc,#3a2c12);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fde8e6,#3d1715);--unk:light-dark(#55506a,#c9c3d6);--unkbg:light-dark(#eeedf3,#29263a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -69,156 +73,257 @@ a{color:var(--plum)}
 #cam .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;color:#fff;font-size:15px}
 #cam .frame{position:absolute;left:10%;right:10%;top:38%;height:22%;border:3px solid #fff;border-radius:16px;box-shadow:0 0 0 100vmax rgba(0,0,0,.35);pointer-events:none}
 #cam.hide{display:none}
+.logo{display:flex;align-items:center;gap:10px}.logo svg{width:36px;height:36px}
+.prefs{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 14px}.prefs label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
+select{font:inherit;font-size:15px;min-height:40px;padding:4px 8px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.report{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.report>button{background:none;border:0;color:var(--plum);font:inherit;font-weight:600;min-height:44px;padding:0;cursor:pointer;text-decoration:underline}
+.rform{display:grid;gap:8px;margin-top:6px}
+.rform textarea{font:inherit;font-size:16px;min-height:80px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.rform .row{display:flex;flex-wrap:wrap;gap:8px}
+.rform a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.rform small{color:var(--soft);font-size:13px}
 </style>
 </head>
 <body>
 <main>
-  <header><div class="logo">Bumpy</div><div class="tag">Version de test</div></header>
-  <h1>Je peux en manger enceinte&nbsp;?</h1>
+  <header><div class="logo"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#7b2d8e"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="url(#lg)"/><path d="M138 268 L214 344 C318 344 384 262 372 150" fill="none" stroke="#fff" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/></svg>Bumpy</div><span class="tag" data-i="tag"></span></header>
+  <div class="prefs"><label><span data-i="countryL"></span><select id="country"></select></label><label><span data-i="langL"></span><select id="lang"><option value="fr">Français</option><option value="en">English</option></select></label></div>
+  <h1 data-i="h1"></h1>
 
   <input id="file" type="file" accept="image/*" class="hide">
-  <button class="shoot" id="shoot" type="button" aria-label="Prendre en photo un produit">
+  <button class="shoot" id="shoot" type="button">
     <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="8" y="20" width="56" height="40" rx="10" fill="none" stroke="currentColor" stroke-width="3"/><path d="M26 20l4-7h12l4 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="36" cy="40" r="11" fill="none" stroke="currentColor" stroke-width="3"/><g stroke="currentColor" stroke-width="2"><path d="M31 36v8M33.5 36v8M37 36v8M40 36v8M41.5 36v8"/></g></svg>
-    <b>Photographier le produit</b>
-    <span>Le code-barres, l'étiquette du fromager ou la liste d'ingrédients</span>
+    <b data-i="shootT"></b>
+    <span data-i="shootS"></span>
   </button>
 
-  <button class="btn ghost live hide" id="liveBtn" type="button">Scanner le code-barres en direct</button>
-  <div id="cam" class="hide" role="dialog" aria-label="Scan du code-barres"><video id="vid" playsinline muted></video><div class="frame"></div><div class="bar"><span>Placez le code-barres dans le cadre</span><button class="btn" id="camClose" type="button">Fermer</button></div></div>
-  <div class="or">ou</div>
+  <button class="btn ghost live hide" id="liveBtn" type="button" data-i="live"></button>
+  <div id="cam" class="hide" role="dialog"><video id="vid" playsinline muted></video><div class="frame"></div><div class="bar"><span data-i="camHint"></span><button class="btn" id="camClose" type="button" data-i="close"></button></div></div>
+  <div class="or" data-i="or"></div>
   <form id="search" autocomplete="off">
-    <input type="search" id="q" placeholder="Ex. camembert, saumon fumé, café" aria-label="Nom d'un aliment ou code-barres">
-    <button class="btn" type="submit">Vérifier</button>
+    <input type="search" id="q">
+    <button class="btn" type="submit" data-i="check"></button>
   </form>
   <div class="chips" id="chips"></div>
 
   <section id="result" aria-live="polite"></section>
 
-  <h3>Mes dernières vérifications</h3>
+  <h3 data-i="histT"></h3>
   <ul class="hist" id="hist"></ul>
 
   <div class="notice">
-    <b>Ceci n'est pas un avis médical.</b>
-    Bumpy donne une information générale tirée des recommandations publiques françaises. Elle ne remplace pas votre sage-femme ou votre médecin, qui connaissent votre situation (par exemple si vous êtes immunisée contre la toxoplasmose). En cas de doute, abstenez-vous et demandez-leur.
+    <b data-i="noticeB"></b>
+    <span data-i="notice"></span>
   </div>
   <details>
-    <summary>Sources et confidentialité</summary>
-    <p>Les règles suivent les recommandations de Santé publique France (<a href="https://www.1000-premiers-jours.fr">1000-premiers-jours.fr</a>, <a href="https://www.mangerbouger.fr">mangerbouger.fr</a>) et les avis de l'<a href="https://www.anses.fr">ANSES</a> sur la listériose, la toxoplasmose, la salmonellose, le méthylmercure des poissons, la caféine, la réglisse et le soja.</p>
-    <p>Aucun compte, aucune donnée personnelle. L'historique reste sur ce téléphone. Quand vous prenez une photo, l'image du produit est envoyée à Claude uniquement pour lire l'étiquette ; elle n'est pas conservée par Bumpy.</p>
-    <p>Version de test : le classement peut se tromper. Signalez toute erreur.</p>
+    <summary data-i="srcT"></summary>
+    <p><span data-i="src1"></span> <span id="srcList"></span>.</p>
+    <p data-i="src2"></p>
+    <p data-i="src3"></p>
   </details>
 </main>
 
 <script>
 {
-// ---------- Règles (source : SPF / ANSES) ----------
-const SRC = {
-  listeria: "Risque de listériose (ANSES, Santé publique France)",
-  toxo: "Risque de toxoplasmose si vous n'êtes pas immunisée (Santé publique France)",
-  salmo: "Risque de salmonellose (ANSES)",
-  alcool: "Zéro alcool pendant la grossesse (Santé publique France)",
-  cafeine: "Caféine à limiter, environ 200 mg par jour au maximum (EFSA, ANSES)",
-  mercure: "Méthylmercure (ANSES)",
-  vitA: "Excès de vitamine A (ANSES)",
-  reglisse: "Glycyrrhizine de la réglisse (ANSES)",
-  soja: "Phyto-œstrogènes du soja (ANSES)",
-  plomb: "Plomb du grand gibier sauvage (ANSES)",
-  pcb: "PCB des poissons d'eau douce (ANSES)",
-  iode: "Excès d'iode des algues (ANSES)",
-  phyto: "Phytostérols ajoutés, déconseillés pendant la grossesse (EFSA, ANSES)",
-  plantes: "Plantes et compléments : pas d'automédication pendant la grossesse (ANSES)",
-  ecoli: "Risque d'E. coli : steak haché bien cuit à cœur (Santé publique France)"
+const REPO="https://github.com/Auriane-LGRD/bumpy";
+// ---------- Textes de l'interface ----------
+const UI={
+fr:{tag:"Version de test",h1:"Je peux en manger enceinte ?",shootT:"Photographier le produit",shootS:"Le code-barres, l'étiquette du fromager ou la liste d'ingrédients",live:"Scanner le code-barres en direct",camHint:"Placez le code-barres dans le cadre",close:"Fermer",or:"ou",ph:"Ex. camembert, saumon fumé, café",check:"Vérifier",histT:"Mes dernières vérifications",histEmpty:"Rien pour l'instant. Vos vérifications restent sur ce téléphone.",noticeB:"Ceci n'est pas un avis médical.",notice:"Bumpy donne une information générale tirée des recommandations officielles du pays choisi. Elle ne remplace pas votre sage-femme ou votre médecin, qui connaissent votre situation (par exemple si vous êtes immunisée contre la toxoplasmose). En cas de doute, abstenez-vous et demandez-leur.",srcT:"Sources et confidentialité",
+src1:"Les règles suivent les recommandations officielles du pays choisi :",
+src2:"Aucun compte, aucune donnée personnelle. L'historique reste sur ce téléphone. Quand vous prenez une photo, l'image du produit peut être envoyée à Claude uniquement pour lire l'étiquette ; Bumpy ne la conserve pas.",src3:"Version de test : le classement peut se tromper. Utilisez « Signaler une erreur » sous chaque résultat.",
+v_bad:"À éviter",v_warn:"Avec précaution",v_ok:"Compatible a priori",v_unk:"Information insuffisante",
+sub_bad:"Mieux vaut ne pas en consommer pendant la grossesse.",sub_warn:"Possible, sous conditions : lisez pourquoi.",sub_ok:"Aucun risque identifié dans les recommandations officielles.",sub_unk:"Nous n'avons pas pu vérifier. Dans le doute, abstenez-vous ou demandez à votre sage-femme.",
+also:"Vous pensiez peut-être aussi à :",analysing:"Analyse en cours…",nameAnalysis:"Analyse du nom du produit",notInList:"Cet aliment n'est pas encore dans notre liste. Essayez un mot plus simple ou prenez l'étiquette en photo.",readingCode:"Lecture du code-barres…",labelUnavailable:"La lecture de l'étiquette n'est pas disponible ici. Utilisez le scan en direct ou tapez le nom du produit.",readingLabel:"Lecture de l'étiquette…",fromPhoto:"Lu sur la photo",barcode:"Code-barres",rate:"Trop de demandes d'un coup. Réessayez dans une minute.",cantRead:"Impossible de lire l'étiquette. Reprenez la photo de plus près, bien éclairée, ou tapez le nom du produit.",searching:"Recherche du produit…",off:"données Open Food Facts",thin:"Ce produit est peu renseigné dans Open Food Facts : vérifiez l'étiquette.",offNo:"Produit introuvable ou recherche indisponible ici. Prenez l'étiquette en photo ou tapez le nom du produit.",read:"Lu :",verify:"Vérifiez toujours l'étiquette : la lecture automatique peut se tromper.",camErr:"La caméra n'est pas accessible. Autorisez-la dans les réglages du navigateur, ou utilisez « Photographier le produit ».",
+report:"Signaler une erreur",rWrong:"Le verdict me semble faux",rProduct:"Le produit est mal reconnu",rMissing:"Il manque une information",rOther:"Autre",rComment:"Qu'est-ce qui ne va pas ? (facultatif)",rSend:"Envoyer le signalement",rCopy:"Copier le texte",rCopied:"Copié",rPublic:"Le signalement s'ouvre sur GitHub (compte gratuit nécessaire) et sera public. N'écrivez aucune information personnelle ou médicale.",cooked:"Ce produit est fait pour être cuit : cuisez-le bien à cœur.",chips:["Camembert","Comté","Saumon fumé","Sushi","Jambon cru","Café","Thon","Œufs"],langName:"français",countryL:"Pays",langL:"Langue",nc:"Pas de consigne spécifique dans les recommandations de ce pays ; nous affichons par prudence l'avis français :"},
+en:{tag:"Test version",h1:"Can I eat this while pregnant?",shootT:"Take a photo of the product",shootS:"The barcode, the cheese label or the ingredient list",live:"Scan the barcode live",camHint:"Place the barcode inside the frame",close:"Close",or:"or",ph:"E.g. camembert, smoked salmon, coffee",check:"Check",histT:"My recent checks",histEmpty:"Nothing yet. Your checks stay on this phone.",noticeB:"This is not medical advice.",notice:"Bumpy gives general information based on the official recommendations of the country you choose. It does not replace your midwife or doctor, who know your situation (for example whether you are immune to toxoplasmosis). If in doubt, don't eat it and ask them.",srcT:"Sources and privacy",
+src1:"Rules follow the official recommendations of the country you choose:",
+src2:"No account, no personal data. Your history stays on this phone. When you take a photo, the product image may be sent to Claude only to read the label; Bumpy does not keep it.",src3:"Test version: results can be wrong. Use “Report an error” under each result.",
+v_bad:"Avoid",v_warn:"With caution",v_ok:"Should be fine",v_unk:"Not enough information",
+sub_bad:"Better not to eat it during pregnancy.",sub_warn:"Possible, with conditions: read why.",sub_ok:"No risk found in the official recommendations.",sub_unk:"We could not check. If in doubt, don't eat it or ask your midwife.",
+also:"You may also mean:",analysing:"Analysing…",nameAnalysis:"Analysis of the product name",notInList:"This food is not in our list yet. Try a simpler word or take a photo of the label.",readingCode:"Reading the barcode…",labelUnavailable:"Label reading is not available here. Use the live scan or type the product name.",readingLabel:"Reading the label…",fromPhoto:"Read from the photo",barcode:"Barcode",rate:"Too many requests at once. Try again in a minute.",cantRead:"Could not read the label. Take the photo closer, in good light, or type the product name.",searching:"Looking up the product…",off:"Open Food Facts data",thin:"This product has little data in Open Food Facts: check the label.",offNo:"Product not found or lookup unavailable here. Take a photo of the label or type the product name.",read:"Read:",verify:"Always check the label: automatic reading can be wrong.",camErr:"The camera is not available. Allow it in your browser settings, or use “Take a photo of the product”.",
+report:"Report an error",rWrong:"The verdict seems wrong",rProduct:"The product was not recognised correctly",rMissing:"Some information is missing",rOther:"Other",rComment:"What is wrong? (optional)",rSend:"Send the report",rCopy:"Copy the text",rCopied:"Copied",rPublic:"The report opens on GitHub (free account needed) and will be public. Do not write any personal or medical information.",cooked:"This product is meant to be cooked: cook it thoroughly.",chips:["Camembert","Comté","Smoked salmon","Sushi","Cured ham","Coffee","Tuna","Eggs"],langName:"English",countryL:"Country",langL:"Language",nc:"No specific advice in this country's guidance; to be safe we show the French advice:"},
 };
-const L = {bad:3, warn:2, ok:1};
+const CHIP_IDX=[0,1,6,7,14,27,12,22];
 
-// Aliments courants : [libellé, mots-clés, niveau, raison, source]
-const FOODS = [
-  ["Fromage au lait cru (camembert, brie, roquefort, reblochon, mont d'or…)", "lait cru|camembert|brie|roquefort|reblochon|mont d'or|vacherin|munster|maroilles|coulommiers|saint-marcellin|chevre frais lait cru|tomme lait cru|morbier|epoisses|livarot|pont-l'eveque|bleu", "bad", "Les fromages au lait cru peuvent contenir la bactérie listeria. Vérifiez l'étiquette : s'il est au lait pasteurisé, c'est possible.", "listeria"],
-  ["Fromage à pâte pressée cuite (comté, emmental, beaufort, gruyère, parmesan)", "comte|emmental|beaufort|gruyere|parmesan|parmigiano|abondance|pate pressee cuite", "warn", "Autorisé même au lait cru, à condition de retirer la croûte.", "listeria"],
-  ["Fromage au lait pasteurisé", "pasteurise|mozzarella|feta|cheddar|fromage pasteurise|kiri|babybel|fromage frais|cancoillotte", "ok", "Le lait pasteurisé limite le risque de listeria. Retirez la croûte des fromages à croûte fleurie.", "listeria"],
-  ["Fromage râpé en sachet", "fromage rape|rape", "warn", "Préférez-le cuit (gratin, pizza) : la cuisson élimine la listeria.", "listeria"],
-  ["Lait cru (boisson)", "lait cru boisson|lait de ferme|lait cru entier", "bad", "Le lait cru non bouilli peut transmettre listeria et d'autres bactéries.", "listeria"],
-  ["Lait UHT ou pasteurisé, yaourt", "lait|yaourt|yoghourt|lait uht|fromage blanc|petit suisse|skyr", "ok", "Produits laitiers pasteurisés : pas de risque particulier.", "listeria"],
-  ["Saumon fumé, truite fumée", "saumon fume|truite fumee|poisson fume|haddock|hareng fume", "bad", "Les poissons fumés peuvent contenir listeria. Possible s'ils sont cuits à cœur.", "listeria"],
-  ["Sushi, sashimi, poisson cru ou mariné", "sushi|sashimi|poisson cru|ceviche|tartare de saumon|poke|gravlax|carpaccio de poisson|poisson marine", "bad", "Poisson cru ou mariné : risque de listeria et de parasites.", "listeria"],
-  ["Tarama, œufs de poisson", "tarama|oeufs de poisson|oeufs de lump|caviar", "bad", "Produits de la mer crus ou peu transformés : risque de listeria.", "listeria"],
-  ["Huîtres et coquillages crus", "huitre|huitres|coquillages crus|bulots|moules crues|palourdes crues|oursin", "bad", "Coquillages crus : risque de listeria et de virus.", "listeria"],
-  ["Crevettes décortiquées vendues cuites, surimi", "crevettes decortiquees|surimi|crevettes cuites", "warn", "Évitez-les telles quelles, ou recuisez-les à cœur.", "listeria"],
-  ["Espadon, marlin, requin, lamproie", "espadon|marlin|siki|requin|lamproie|veau de mer|saumonette", "bad", "Poissons prédateurs très chargés en mercure : à éviter.", "mercure"],
-  ["Thon, bar (loup), dorade, lotte, brochet, raie, flétan", "thon|bar|loup|dorade|daurade|lotte|baudroie|brochet|raie|fletan|bonite|anguille|empereur|grenadier|sabre|lingue", "warn", "À limiter à 150 g par semaine à cause du mercure, et toujours bien cuit.", "mercure"],
-  ["Poisson cuit (saumon, cabillaud, sardine, maquereau…)", "poisson cuit|cabillaud|colin|merlu|sardine|maquereau|saumon cuit|lieu|merlan|sole|truite cuite|poisson pane", "ok", "Bien cuit, le poisson est recommandé : 2 fois par semaine, dont un poisson gras.", "mercure"],
-  ["Jambon cru, saucisson, chorizo, viande séchée", "jambon cru|saucisson|chorizo|coppa|bresaola|viande sechee|grisons|lonzo|rosette|jambon de bayonne|jambon serrano|prosciutto|salami|pancetta", "bad", "Charcuterie crue : risque de toxoplasmose et de listeria. Possible si elle est cuite (pizza bien cuite).", "toxo"],
-  ["Rillettes, pâté, foie gras, produits en gelée", "rillettes|pate|foie gras|terrine|gelee|mousse de foie|andouille|langue en gelee", "bad", "Charcuteries à risque de listeria.", "listeria"],
-  ["Jambon cuit, blanc de poulet en tranches", "jambon cuit|jambon blanc|blanc de poulet|blanc de dinde|jambon superieur", "warn", "Possible : préférez les sachets sous vide et consommez-les vite après ouverture.", "listeria"],
-  ["Viande crue ou rosée (tartare, carpaccio, steak saignant)", "tartare|steak tartare|carpaccio|viande crue|saignant|rose|bleu|viande rosee|agneau rose|magret rose|viande marinee crue|viande sechee maison|kibbeh nayeh|filet americain", "bad", "La viande doit être bien cuite à cœur : risque de toxoplasmose.", "toxo"],
-  ["Steak haché", "steak hache|viande hachee|burger|hamburger|boulettes", "warn", "Possible uniquement bien cuit à cœur (plus de rose au centre) : risque d'E. coli et de toxoplasmose.", "ecoli"],
-  ["Viande bien cuite", "viande cuite|bien cuit|poulet roti|boeuf bien cuit|steak hache bien cuit", "ok", "Bien cuite à cœur, pas de risque particulier.", "toxo"],
-  ["Foie (veau, volaille…), huile de foie de morue", "foie de veau|foie de volaille|foie|huile de foie de morue", "warn", "Très riche en vitamine A : à limiter fortement.", "vitA"],
-  ["Œuf cru ou peu cuit (mayonnaise maison, mousse au chocolat, tiramisu)", "oeuf cru|oeufs crus|mayonnaise maison|mousse au chocolat|tiramisu|oeuf coque|oeuf mollet|oeuf poche|oeuf au plat|creme anglaise maison|ile flottante|oeufs a la neige|pate a gateau crue|pate a cookie crue|sauce bearnaise maison|sauce hollandaise maison|aioli maison|lait de poule|zabaglione|mousse maison", "bad", "Risque de salmonelle : l'œuf doit être cuit jusqu'à ce que le jaune soit ferme.", "salmo"],
-  ["Œufs", "oeuf|oeufs|oeufs frais|boite d'oeufs|oeufs bio|oeufs plein air", "warn", "Oui, à condition qu'ils soient bien cuits, jaune et blanc fermes. Cru ou coulant : risque de salmonelle.", "salmo"],
-  ["Mayonnaise industrielle", "mayonnaise", "ok", "Fabriquée avec des œufs pasteurisés : pas de risque particulier.", "salmo"],
-  ["Œuf dur, omelette bien cuite", "oeuf dur|omelette|oeufs brouilles cuits", "ok", "Œuf bien cuit : pas de risque.", "salmo"],
-  ["Alcool (vin, bière, cidre, spiritueux)", "vin|biere|cidre|champagne|alcool|rhum|vodka|whisky|liqueur|aperitif|cocktail|prosecco|pastis|sangria", "bad", "Il n'existe pas de quantité d'alcool sans risque pour le bébé.", "alcool"],
-  ["Bière ou vin « sans alcool »", "sans alcool|0.0|0,0|biere sans alcool|vin sans alcool", "warn", "Peut contenir jusqu'à 1,2 % d'alcool. Vérifiez qu'il est écrit 0,0 %.", "alcool"],
-  ["Café", "cafe|expresso|espresso|capsule|cappuccino|latte", "warn", "Possible avec modération : 2 à 3 tasses par jour au maximum.", "cafeine"],
-  ["Thé, maté", "the|the vert|the noir|mate|matcha", "warn", "Contient de la caféine (théine) : avec modération, à distance des repas (fer).", "cafeine"],
-  ["Boisson énergisante", "boisson energisante|red bull|monster|energy drink|guarana", "bad", "Trop riche en caféine et en stimulants : à éviter.", "cafeine"],
-  ["Soda au cola", "cola|coca|pepsi", "warn", "Contient de la caféine et beaucoup de sucre : occasionnellement.", "cafeine"],
-  ["Réglisse, pastis sans alcool", "reglisse|zan|pastis sans alcool", "warn", "La réglisse peut faire monter la tension : à éviter en quantité.", "reglisse"],
-  ["Soja (tofu, boisson soja, desserts au soja)", "soja|tofu|tempeh|edamame|boisson soja|lait de soja", "warn", "À limiter à 1 produit à base de soja par jour.", "soja"],
-  ["Graines germées crues (alfalfa, soja germé)", "graines germees|germes de soja|alfalfa|pousses", "bad", "Crues, elles peuvent contenir listeria et E. coli. Possible si elles sont cuites.", "listeria"],
-  ["Crudités, salade, fruits", "salade|crudites|legumes crus|fruits|fraises|tomates|herbes fraiches", "warn", "Oui, en les lavant soigneusement (toxoplasmose). Évitez les salades composées vendues prêtes.", "toxo"],
-  ["Légumes cuits, féculents, pain", "legumes cuits|pates|riz|pain|pommes de terre|lentilles|quinoa", "ok", "Pas de risque particulier.", "listeria"],
-  ["Crème crue, beurre cru", "creme crue|beurre cru|creme fermiere|beurre de baratte cru", "bad", "Fabriqués avec du lait cru : risque de listeria. Possible s'ils sont cuits (dans un plat chaud).", "listeria"],
-  ["Fromage à croûte (croûte fleurie ou lavée)", "croute|croute de fromage", "warn", "Retirez toujours la croûte des fromages, même pasteurisés.", "listeria"],
-  ["Grand gibier sauvage (sanglier, chevreuil, cerf)", "gibier|sanglier|chevreuil|cerf|biche|daim", "bad", "Peut contenir du plomb (munitions) : à éviter pendant la grossesse.", "plomb"],
-  ["Poissons d'eau douce gras (anguille, carpe, barbeau, brème, silure)", "carpe|barbeau|breme|silure|poisson d'eau douce|poisson de riviere", "warn", "Très chargés en PCB : au maximum une fois tous les deux mois.", "pcb"],
-  ["Algues (nori, wakame, kombu), compléments à base d'algues", "algue|algues|nori|wakame|kombu|spiruline|dulse|varech", "warn", "Très riches en iode : avec modération, et pas de compléments à base d'algues.", "iode"],
-  ["Margarines et yaourts « anti-cholestérol » (phytostérols)", "phytosterols|anti-cholesterol|danacol|pro-activ|proactiv|sterols vegetaux", "bad", "Les produits enrichis en phytostérols sont déconseillés aux femmes enceintes.", "phyto"],
-  ["Tisanes, plantes, compléments alimentaires", "tisane|infusion|plante|plantes|complement alimentaire|huile essentielle|sauge|menthe poivree|ginseng|millepertuis", "warn", "Certaines plantes sont déconseillées pendant la grossesse : demandez à votre sage-femme ou pharmacien avant.", "plantes"],
-  ["Salades composées, sandwichs, plats traiteur", "salade composee|sandwich|traiteur|taboule|plat prepare|wrap|salade piemontaise", "warn", "Préférez-les très frais, gardés au froid, et consommés le jour même (listeria).", "listeria"],
-  ["Chocolat", "chocolat|cacao", "ok", "Possible, en quantité raisonnable (contient un peu de caféine).", "cafeine"]
+// ---------- Sources : sujet du risque + autorité du pays choisi ----------
+const SRC={
+fr:{listeria:"Risque de listériose",toxo:"Risque de toxoplasmose si vous n'êtes pas immunisée",salmo:"Risque de salmonellose",alcool:"Zéro alcool pendant la grossesse",cafeine:"Caféine : environ 200 mg par jour au maximum",mercure:"Mercure des poissons",vitA:"Excès de vitamine A",reglisse:"Glycyrrhizine de la réglisse",soja:"Phyto-œstrogènes du soja",plomb:"Plomb des munitions dans le gibier",pcb:"PCB des poissons d'eau douce",iode:"Excès d'iode des algues",phyto:"Phytostérols ajoutés",plantes:"Plantes et compléments",ecoli:"Risque d'E. coli"},
+en:{listeria:"Listeriosis risk",toxo:"Toxoplasmosis risk if you are not immune",salmo:"Salmonella risk",alcool:"No alcohol during pregnancy",cafeine:"Caffeine: about 200 mg a day at most",mercure:"Mercury in fish",vitA:"Too much vitamin A",reglisse:"Glycyrrhizin in liquorice",soja:"Soy phyto-oestrogens",plomb:"Lead shot in game",pcb:"PCBs in freshwater fish",iode:"Too much iodine from seaweed",phyto:"Added plant sterols",plantes:"Herbs and supplements",ecoli:"E. coli risk"}
+};
+const COUNTRIES={fr:{fr:"France",en:"France",auth:"Santé publique France, ANSES"},uk:{fr:"Royaume-Uni",en:"United Kingdom",auth:"NHS, Food Standards Agency"},de:{fr:"Allemagne",en:"Germany",auth:"BfR, Netzwerk Gesund ins Leben"}};
+const COUNTRY_SRC={
+fr:'<a href="https://www.1000-premiers-jours.fr">1000-premiers-jours.fr</a> (Santé publique France), <a href="https://www.mangerbouger.fr">mangerbouger.fr</a>, <a href="https://www.anses.fr">anses.fr</a>',
+uk:'<a href="https://www.nhs.uk/pregnancy/keeping-well/foods-to-avoid/">nhs.uk, Foods to avoid in pregnancy</a>, <a href="https://www.food.gov.uk">food.gov.uk</a>',
+de:'<a href="https://www.bfr.bund.de">bfr.bund.de</a>, <a href="https://www.gesund-ins-leben.de">gesund-ins-leben.de</a>'};
+// Différences par pays. f: aliments (index FOODS) ; r: règles d'étiquette. Valeur : [niveau, {fr,en}] ou "nc" (non traité par ce pays)
+const OV={
+fr:{f:{},r:{}},
+uk:{f:{
+ 0:["bad",{fr:"Les fromages à pâte molle à croûte fleurie (brie, camembert, chèvre à croûte blanche) et les bleus à pâte molle sont à éviter, même pasteurisés, sauf s'ils sont cuits jusqu'à être fumants.",en:"Avoid soft mould-ripened cheeses (brie, camembert, rinded goat's cheese) and soft blue cheeses, even if pasteurised, unless cooked until steaming hot."}],
+ 1:["ok",{fr:"Les fromages à pâte dure sont autorisés, même au lait cru.",en:"Hard cheeses are fine, even if made with unpasteurised milk."}],
+ 2:["ok",{fr:"Les fromages pasteurisés à pâte molle non affinés (mozzarella, feta, ricotta, halloumi, fromage frais) sont autorisés.",en:"Pasteurised soft cheeses that are not mould-ripened (mozzarella, feta, ricotta, halloumi, cream cheese) are fine."}],
+ 3:["ok",{fr:"Fromage à pâte dure : autorisé.",en:"Hard cheese: fine."}],
+ 7:["warn",{fr:"Le poisson cru (sushi) est possible s'il a été congelé avant. Les coquillages crus restent à éviter.",en:"Raw fish (sushi) is fine if it has been frozen first. Avoid raw shellfish."}],
+ 10:["ok",{fr:"Les crevettes précuites froides sont autorisées.",en:"Cold pre-cooked prawns are fine."}],
+ 12:["warn",{fr:"Pas plus de 2 steaks de thon ou 4 boîtes moyennes par semaine ; poissons gras : 2 portions par semaine au maximum.",en:"No more than 2 tuna steaks or 4 medium cans of tuna a week; oily fish: no more than 2 portions a week."}],
+ 14:["warn",{fr:"Charcuterie crue (salami, chorizo, jambon de Parme) : à cuire, ou à congeler 4 jours avant de la manger.",en:"Cured meats (salami, chorizo, parma ham): cook them, or freeze them for 4 days before eating."}],
+ 15:["bad",{fr:"Tous les pâtés sont à éviter, y compris végétariens.",en:"Avoid all types of pâté, including vegetarian pâté."}],
+ 16:["ok",{fr:"Les viandes froides cuites préemballées (jambon, poulet) sont autorisées.",en:"Cold pre-packed cooked meats such as ham and chicken are fine."}],
+ 20:["bad",{fr:"Évitez le foie et les produits à base de foie, et les compléments d'huile de foie de poisson (vitamine A).",en:"Avoid liver and liver products, and fish liver oil supplements (vitamin A)."}],
+ 21:["warn",{fr:"Les œufs estampillés « British Lion » peuvent être mangés crus ou peu cuits. Les autres œufs doivent être cuits jusqu'à ce que le jaune soit ferme.",en:"Eggs with the British Lion stamp are safe raw or runny. Other eggs must be cooked until the yolk is solid."}],
+ 22:["ok",{fr:"Œufs « British Lion » : autorisés même coulants. Autres œufs : bien cuits.",en:"British Lion eggs: fine even runny. Other eggs: cook them well."}],
+ 29:["warn",{fr:"Riche en caféine : à compter dans la limite de 200 mg par jour.",en:"High in caffeine: count it within the 200 mg a day limit."}],
+ 42:["warn",{fr:"Limitez les tisanes et demandez l'avis de votre sage-femme ou pharmacien.",en:"Limit herbal teas and check with your midwife or pharmacist."}],
+ 31:"nc",32:"nc",33:"nc",37:"nc",39:"nc",40:"nc",43:"nc"},
+ r:{charc:["warn",{fr:"Risque de toxoplasmose : à cuire, ou à congeler 4 jours avant de la manger.",en:"Toxoplasmosis risk: cook it, or freeze it for 4 days before eating."}],
+ egg:["warn",{fr:"Possible si ce sont des œufs « British Lion » ; sinon, à éviter.",en:"Fine if they are British Lion eggs; otherwise avoid."}],
+ energy:["warn",{fr:"Riche en caféine : à compter dans la limite de 200 mg par jour.",en:"High in caffeine: count it within the 200 mg a day limit."}],
+ liver:["bad",{fr:"Évitez le foie et les produits à base de foie (vitamine A).",en:"Avoid liver and liver products (vitamin A)."}],
+ merc2:["warn",{fr:"Thon : pas plus de 2 steaks ou 4 boîtes moyennes par semaine.",en:"Tuna: no more than 2 steaks or 4 medium cans a week."}],
+ lic:"nc",soy:"nc",sprout:"nc",fresh:"nc",algae:"nc"}},
+de:{f:{
+ 1:["warn",{fr:"Les fromages à pâte dure (parmesan, Bergkäse, emmental) sont possibles même au lait cru ; retirez la croûte.",en:"Hard cheeses (parmesan, Bergkäse, emmental) are fine even from raw milk; remove the rind."}],
+ 10:"nc",15:"nc",20:"nc",32:"nc",39:"nc",42:"nc"},
+ r:{soy:"nc",fresh:"nc",herb:"nc",pate:"nc",liver:"nc"}}
+};
+const L={bad:3,warn:2,ok:1};
+
+// ---------- Aliments courants : [mots-clés FR/EN, niveau, source] ----------
+const FOODS=[
+["lait cru|camembert|brie|roquefort|reblochon|mont d'or|vacherin|munster|maroilles|coulommiers|saint-marcellin|chevre|tomme|morbier|epoisses|livarot|pont-l'eveque|bleu|raw milk cheese|soft cheese|blue cheese|gorgonzola|rohmilchkase|queso de leche cruda|formaggio a latte crudo","bad","listeria"],
+["comte|emmental|beaufort|gruyere|parmesan|parmigiano|abondance|pate pressee cuite|grana padano|bergkase","warn","listeria"],
+["pasteurise|mozzarella|feta|cheddar|fromage pasteurise|kiri|babybel|fromage frais|cancoillotte|pasteurised cheese|ricotta|mascarpone|halloumi","ok","listeria"],
+["fromage rape|rape|grated cheese|shredded cheese","warn","listeria"],
+["lait cru boisson|lait de ferme|lait cru entier|raw milk|rohmilch|leche cruda|latte crudo","bad","listeria"],
+["lait|yaourt|yoghourt|lait uht|fromage blanc|petit suisse|skyr|milk|yogurt|yoghurt|milch|joghurt|leche|yogur|latte|yogurt","ok","listeria"],
+["saumon fume|truite fumee|poisson fume|haddock|hareng fume|smoked salmon|smoked fish|raucherlachs|salmon ahumado|salmone affumicato","bad","listeria"],
+["sushi|sashimi|poisson cru|ceviche|tartare de saumon|poke|gravlax|carpaccio de poisson|poisson marine|raw fish","bad","listeria"],
+["tarama|oeufs de poisson|oeufs de lump|caviar|roe","bad","listeria"],
+["huitre|huitres|coquillages crus|bulots|moules crues|palourdes crues|oursin|oysters|oyster|austern|ostras|ostriche","bad","listeria"],
+["crevettes decortiquees|surimi|crevettes cuites|cooked prawns|cooked shrimp","warn","listeria"],
+["espadon|marlin|siki|requin|lamproie|veau de mer|saumonette|swordfish|shark|schwertfisch|pez espada|pesce spada","bad","mercure"],
+["thon|bar|loup|dorade|daurade|lotte|baudroie|brochet|raie|fletan|bonite|anguille|empereur|grenadier|sabre|lingue|tuna|sea bass|pike|halibut|thunfisch|atun|tonno","warn","mercure"],
+["poisson cuit|cabillaud|colin|merlu|sardine|maquereau|saumon cuit|lieu|merlan|sole|truite cuite|poisson pane|cooked fish|cod|salmon|mackerel|sardines|lachs|salmone|salmon","ok","mercure"],
+["jambon cru|saucisson|chorizo|coppa|bresaola|viande sechee|grisons|lonzo|rosette|jambon de bayonne|jambon serrano|prosciutto|salami|pancetta|cured ham|parma ham|rohschinken|jamon serrano|jamon iberico|prosciutto crudo","bad","toxo"],
+["rillettes|pate|foie gras|terrine|gelee|mousse de foie|andouille|langue en gelee|pate de campagne|leberwurst","bad","listeria"],
+["jambon cuit|jambon blanc|blanc de poulet|blanc de dinde|jambon superieur|cooked ham|sliced chicken|kochschinken|jamon york|prosciutto cotto","warn","listeria"],
+["tartare|steak tartare|carpaccio|viande crue|saignant|rose|bleu|viande rosee|agneau rose|magret rose|viande marinee crue|kibbeh nayeh|filet americain|raw meat|rare steak|mett","bad","toxo"],
+["steak hache|viande hachee|burger|hamburger|boulettes|minced meat|ground beef|hackfleisch|carne picada|carne macinata","warn","ecoli"],
+["viande cuite|bien cuit|poulet roti|boeuf bien cuit|steak hache bien cuit|well done|well-cooked meat","ok","toxo"],
+["foie de veau|foie de volaille|foie|huile de foie de morue|liver|cod liver oil|leber|higado|fegato","warn","vitA"],
+["oeuf cru|oeufs crus|mayonnaise maison|mousse au chocolat|tiramisu|oeuf coque|oeuf mollet|oeuf poche|oeuf au plat|creme anglaise maison|ile flottante|oeufs a la neige|pate a gateau crue|pate a cookie crue|sauce bearnaise maison|sauce hollandaise maison|aioli maison|lait de poule|zabaglione|mousse maison|raw egg|runny egg|cookie dough|homemade mayonnaise","bad","salmo"],
+["oeuf|oeufs|oeufs frais|boite d'oeufs|oeufs bio|oeufs plein air|egg|eggs|eier|ei|huevo|huevos|uovo|uova","warn","salmo"],
+["mayonnaise|mayonesa|majonase|maionese","ok","salmo"],
+["oeuf dur|omelette|oeufs brouilles cuits|hard-boiled egg|boiled egg|omelet|scrambled eggs","ok","salmo"],
+["vin|biere|cidre|champagne|alcool|rhum|vodka|whisky|liqueur|aperitif|cocktail|prosecco|pastis|sangria|wine|beer|cider|alcohol|wein|bier|vino|cerveza|birra|alcol","bad","alcool"],
+["sans alcool|0.0|0,0|biere sans alcool|vin sans alcool|alcohol-free|non-alcoholic|alkoholfrei|sin alcohol|analcolico","warn","alcool"],
+["cafe|expresso|espresso|capsule|cappuccino|latte|coffee|kaffee|caffe","warn","cafeine"],
+["the|the vert|the noir|mate|matcha|tea|green tea|tee|te|infusion de te","warn","cafeine"],
+["boisson energisante|red bull|monster|energy drink|guarana","bad","cafeine"],
+["cola|coca|pepsi|coke","warn","cafeine"],
+["reglisse|zan|pastis sans alcool|liquorice|licorice|lakritz|regaliz|liquirizia","warn","reglisse"],
+["soja|tofu|tempeh|edamame|boisson soja|lait de soja|soy|soya|soy milk","warn","soja"],
+["graines germees|germes de soja|alfalfa|pousses|sprouts|bean sprouts","bad","listeria"],
+["salade|crudites|legumes crus|fruits|fraises|tomates|herbes fraiches|salad|raw vegetables|fruit|salat|ensalada|insalata","warn","toxo"],
+["legumes cuits|pates|riz|pain|pommes de terre|lentilles|quinoa|pasta|rice|bread|potatoes|brot|nudeln|reis|arroz|pan|pane","ok","listeria"],
+["creme crue|beurre cru|creme fermiere|beurre de baratte cru|raw cream|raw butter","bad","listeria"],
+["croute|croute de fromage|cheese rind|rind","warn","listeria"],
+["gibier|sanglier|chevreuil|cerf|biche|daim|venison|wild boar|game|wild|reh|jabali|cinghiale","bad","plomb"],
+["carpe|barbeau|breme|silure|poisson d'eau douce|poisson de riviere|carp|eel|catfish","warn","pcb"],
+["algue|algues|nori|wakame|kombu|spiruline|dulse|varech|seaweed|spirulina|algen|algas|alghe","warn","iode"],
+["phytosterols|anti-cholesterol|danacol|pro-activ|proactiv|sterols vegetaux|plant sterols|becel","bad","phyto"],
+["tisane|infusion|plante|plantes|complement alimentaire|huile essentielle|sauge|menthe poivree|ginseng|millepertuis|herbal tea|supplement|essential oil|krautertee|infusion de hierbas|tisana","warn","plantes"],
+["salade composee|sandwich|traiteur|taboule|plat prepare|wrap|salade piemontaise|ready meal|deli salad|coleslaw","warn","listeria"],
+["chocolat|cacao|chocolate|schokolade|cioccolato","ok","cafeine"]
 ];
-const norm = s => (s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[œ]/g,"oe").replace(/\s+/g," ").trim();
-const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// Libellé et explication par langue, même ordre que FOODS
+const FT={
+fr:[["Fromage au lait cru (camembert, brie, roquefort, reblochon, mont d'or…)","Les fromages au lait cru peuvent contenir la bactérie listeria. Vérifiez l'étiquette : s'il est au lait pasteurisé, c'est possible (sans la croûte)."],["Fromage à pâte pressée cuite (comté, emmental, beaufort, gruyère, parmesan)","Autorisé même au lait cru, à condition de retirer la croûte."],["Fromage au lait pasteurisé","Le lait pasteurisé limite le risque de listeria. Retirez la croûte des fromages à croûte fleurie."],["Fromage râpé en sachet","Préférez-le cuit (gratin, pizza) : la cuisson élimine la listeria."],["Lait cru (boisson)","Le lait cru non bouilli peut transmettre listeria et d'autres bactéries."],["Lait UHT ou pasteurisé, yaourt","Produits laitiers pasteurisés : pas de risque particulier."],["Saumon fumé, truite fumée","Les poissons fumés peuvent contenir listeria. Possible s'ils sont cuits à cœur."],["Sushi, sashimi, poisson cru ou mariné","Poisson cru ou mariné : risque de listeria et de parasites."],["Tarama, œufs de poisson","Produits de la mer crus ou peu transformés : risque de listeria."],["Huîtres et coquillages crus","Coquillages crus : risque de listeria et de virus."],["Crevettes décortiquées vendues cuites, surimi","Évitez-les telles quelles, ou recuisez-les à cœur."],["Espadon, marlin, requin, lamproie","Poissons prédateurs très chargés en mercure : à éviter."],["Thon, bar (loup), dorade, lotte, brochet, raie, flétan","À limiter à 150 g par semaine à cause du mercure, et toujours bien cuit."],["Poisson cuit (saumon, cabillaud, sardine, maquereau…)","Bien cuit, le poisson est recommandé : 2 fois par semaine, dont un poisson gras."],["Jambon cru, saucisson, chorizo, viande séchée","Charcuterie crue : risque de toxoplasmose et de listeria. Possible si elle est cuite (pizza bien cuite)."],["Rillettes, pâté, foie gras, produits en gelée","Charcuteries à risque de listeria."],["Jambon cuit, blanc de poulet en tranches","Possible : préférez les sachets sous vide et consommez-les vite après ouverture."],["Viande crue ou rosée (tartare, carpaccio, steak saignant)","La viande doit être bien cuite à cœur : risque de toxoplasmose."],["Steak haché","Possible uniquement bien cuit à cœur (plus de rose au centre) : risque d'E. coli et de toxoplasmose."],["Viande bien cuite","Bien cuite à cœur, pas de risque particulier."],["Foie (veau, volaille…), huile de foie de morue","Très riche en vitamine A : à limiter fortement."],["Œuf cru ou peu cuit (mayonnaise maison, mousse au chocolat, tiramisu)","Risque de salmonelle : l'œuf doit être cuit jusqu'à ce que le jaune soit ferme."],["Œufs","Oui, à condition qu'ils soient bien cuits, jaune et blanc fermes. Cru ou coulant : risque de salmonelle."],["Mayonnaise industrielle","Fabriquée avec des œufs pasteurisés : pas de risque particulier."],["Œuf dur, omelette bien cuite","Œuf bien cuit : pas de risque."],["Alcool (vin, bière, cidre, spiritueux)","Il n'existe pas de quantité d'alcool sans risque pour le bébé."],["Bière ou vin « sans alcool »","Peut contenir jusqu'à 1,2 % d'alcool. Vérifiez qu'il est écrit 0,0 %."],["Café","Possible avec modération : 2 à 3 tasses par jour au maximum."],["Thé, maté","Contient de la caféine (théine) : avec modération, à distance des repas (fer)."],["Boisson énergisante","Trop riche en caféine et en stimulants : à éviter."],["Soda au cola","Contient de la caféine et beaucoup de sucre : occasionnellement."],["Réglisse, pastis sans alcool","La réglisse peut faire monter la tension : à éviter en quantité."],["Soja (tofu, boisson soja, desserts au soja)","À limiter à 1 produit à base de soja par jour."],["Graines germées crues (alfalfa, soja germé)","Crues, elles peuvent contenir listeria et E. coli. Possible si elles sont cuites."],["Crudités, salade, fruits","Oui, en les lavant soigneusement (toxoplasmose). Évitez les salades composées vendues prêtes."],["Légumes cuits, féculents, pain","Pas de risque particulier."],["Crème crue, beurre cru","Fabriqués avec du lait cru : risque de listeria. Possible s'ils sont cuits (dans un plat chaud)."],["Fromage à croûte (croûte fleurie ou lavée)","Retirez toujours la croûte des fromages, même pasteurisés."],["Grand gibier sauvage (sanglier, chevreuil, cerf)","Peut contenir du plomb (munitions) : à éviter pendant la grossesse."],["Poissons d'eau douce gras (anguille, carpe, barbeau, brème, silure)","Très chargés en PCB : au maximum une fois tous les deux mois."],["Algues (nori, wakame, kombu), compléments à base d'algues","Très riches en iode : avec modération, et pas de compléments à base d'algues."],["Margarines et yaourts « anti-cholestérol » (phytostérols)","Les produits enrichis en phytostérols sont déconseillés aux femmes enceintes."],["Tisanes, plantes, compléments alimentaires","Certaines plantes sont déconseillées pendant la grossesse : demandez à votre sage-femme ou pharmacien avant."],["Salades composées, sandwichs, plats traiteur","Préférez-les très frais, gardés au froid, et consommés le jour même (listeria)."],["Chocolat","Possible, en quantité raisonnable (contient un peu de caféine)."]],
+en:[["Raw-milk cheese (camembert, brie, roquefort, reblochon…)","Raw-milk cheeses can carry listeria bacteria. Check the label: if made with pasteurised milk, it is possible (without the rind)."],["Hard cooked cheese (comté, emmental, beaufort, gruyère, parmesan)","Allowed even when made with raw milk, as long as you remove the rind."],["Pasteurised cheese","Pasteurised milk lowers the listeria risk. Remove the rind of soft bloomy-rind cheeses."],["Bagged grated cheese","Better eaten cooked (gratin, pizza): cooking kills listeria."],["Raw milk (drink)","Unboiled raw milk can carry listeria and other bacteria."],["UHT or pasteurised milk, yoghurt","Pasteurised dairy products: no particular risk."],["Smoked salmon, smoked trout","Smoked fish can carry listeria. Fine if cooked through."],["Sushi, sashimi, raw or marinated fish","Raw or marinated fish: risk of listeria and parasites."],["Taramasalata, fish roe","Raw or lightly processed seafood: listeria risk."],["Oysters and raw shellfish","Raw shellfish: risk of listeria and viruses."],["Peeled cooked prawns, surimi","Avoid them as they are, or cook them again until piping hot."],["Swordfish, marlin, shark, lamprey","Predatory fish very high in mercury: avoid."],["Tuna, sea bass, sea bream, monkfish, pike, skate, halibut","Limit to 150 g a week because of mercury, and always well cooked."],["Cooked fish (salmon, cod, sardines, mackerel…)","Well cooked, fish is recommended: twice a week, including one oily fish."],["Cured ham, dry sausage, chorizo, dried meat","Raw cured meats: risk of toxoplasmosis and listeria. Fine if cooked (well-baked pizza)."],["Rillettes, pâté, foie gras, aspic","Cold cuts with a listeria risk."],["Cooked ham, sliced chicken breast","Possible: choose vacuum packs and eat soon after opening."],["Raw or pink meat (tartare, carpaccio, rare steak)","Meat must be cooked through: toxoplasmosis risk."],["Minced meat, burgers","Only if cooked through (no pink in the middle): risk of E. coli and toxoplasmosis."],["Well-cooked meat","Cooked through: no particular risk."],["Liver (calf, chicken…), cod liver oil","Very high in vitamin A: strongly limit."],["Raw or soft egg (homemade mayonnaise, chocolate mousse, tiramisu)","Salmonella risk: eggs must be cooked until the yolk is firm."],["Eggs","Yes, as long as they are well cooked, with firm yolk and white. Raw or runny: salmonella risk."],["Shop-bought mayonnaise","Made with pasteurised eggs: no particular risk."],["Hard-boiled egg, well-cooked omelette","Well-cooked egg: no risk."],["Alcohol (wine, beer, cider, spirits)","There is no safe amount of alcohol for the baby."],["“Alcohol-free” beer or wine","May contain up to 1.2% alcohol. Check that it says 0.0%."],["Coffee","Fine in moderation: 2 to 3 cups a day at most."],["Tea, maté","Contains caffeine: in moderation, away from meals (iron)."],["Energy drink","Too much caffeine and stimulants: avoid."],["Cola","Contains caffeine and lots of sugar: only occasionally."],["Liquorice","Liquorice can raise blood pressure: avoid large amounts."],["Soy (tofu, soy drink, soy desserts)","Limit to 1 soy product a day."],["Raw sprouts (alfalfa, bean sprouts)","Raw, they can carry listeria and E. coli. Fine if cooked."],["Raw vegetables, salad, fruit","Yes, washed carefully (toxoplasmosis). Avoid ready-made mixed salads."],["Cooked vegetables, starches, bread","No particular risk."],["Raw cream, raw-milk butter","Made with raw milk: listeria risk. Fine if cooked in a hot dish."],["Cheese rind (bloomy or washed rind)","Always remove the rind of cheese, even pasteurised."],["Wild big game (wild boar, venison)","May contain lead from ammunition: avoid during pregnancy."],["Oily freshwater fish (eel, carp, barbel, bream, catfish)","High in PCBs: no more than once every two months."],["Seaweed (nori, wakame, kombu), seaweed supplements","Very high in iodine: in moderation, and no seaweed supplements."],["Cholesterol-lowering spreads and yoghurts (plant sterols)","Products enriched with plant sterols are not advised for pregnant women."],["Herbal teas, herbs, food supplements","Some herbs are not advised during pregnancy: ask your midwife or pharmacist first."],["Mixed salads, sandwiches, deli dishes","Choose very fresh ones, kept cold, and eat them the same day (listeria)."],["Chocolate","Fine in reasonable amounts (contains a little caffeine)."]],
+};
+// Règles tirées des faits d'une étiquette : id -> [titre, explication]
+const RT={
+fr:{alc:["Contient de l'alcool","Il n'existe pas de quantité d'alcool sans risque pendant la grossesse."],alc0:["Boisson « sans alcool »","Vérifiez qu'il est écrit 0,0 % : sinon il peut rester jusqu'à 1,2 % d'alcool."],cpc:["Fromage au lait cru à pâte pressée cuite","Autorisé à condition de retirer la croûte."],raw:["Au lait cru","Les produits au lait cru peuvent contenir listeria. Possible seulement s'ils sont bien cuits (gratin, tarte)."],fish:["Poisson ou produit de la mer cru, fumé ou mariné","Risque de listeria et de parasites. Possible s'il est cuit à cœur."],shell:["Coquillages crus","Risque de listeria et de virus."],merc1:["Poisson très chargé en mercure","Espadon, marlin, requin, lamproie : à éviter."],merc2:["Poisson à limiter (mercure)","Pas plus de 150 g par semaine (thon, bar, dorade, lotte, brochet…)."],charc:["Charcuterie crue ou séchée","Risque de toxoplasmose et de listeria. Possible si elle est cuite."],pate:["Pâté, rillettes, foie gras ou produit en gelée","Risque de listeria."],meat:["Viande crue ou peu cuite","Risque de toxoplasmose : à cuire à cœur."],egg:["Œuf cru ou peu cuit","Risque de salmonelle, sauf œufs pasteurisés (produits industriels)."],sprout:["Graines germées crues","Risque de listeria et d'E. coli. Possible si elles sont cuites."],energy:["Boisson énergisante","Trop riche en caféine et en stimulants."],caf:["Contient de la caféine","Pas plus de 200 mg par jour environ (2 à 3 tasses de café)."],liver:["Contient du foie","Très riche en vitamine A : à limiter."],lic:["Contient de la réglisse","Peut faire monter la tension : à éviter en quantité."],soy:["À base de soja","À limiter à 1 produit au soja par jour."],mince:["Viande hachée","À cuire à cœur, sans rose au centre."],game:["Grand gibier sauvage","Peut contenir du plomb : à éviter."],fresh:["Poisson d'eau douce gras","Très chargé en PCB : au maximum une fois tous les deux mois."],algae:["Contient des algues","Très riches en iode : avec modération."],phyto:["Enrichi en phytostérols","Déconseillé aux femmes enceintes (mention obligatoire sur l'emballage)."],herb:["Plantes ou complément alimentaire","Demandez l'avis de votre sage-femme ou pharmacien avant d'en prendre."],softmould:["Fromage à pâte molle affiné ou bleu","À éviter même pasteurisé, sauf cuit jusqu'à être fumant."]},
+en:{alc:["Contains alcohol","There is no safe amount of alcohol during pregnancy."],alc0:["“Alcohol-free” drink","Check that it says 0.0%: otherwise it may still contain up to 1.2% alcohol."],cpc:["Hard cooked cheese made with raw milk","Allowed if you remove the rind."],raw:["Made with raw milk","Raw-milk products can carry listeria. Only fine if well cooked (gratin, tart)."],fish:["Raw, smoked or marinated fish or seafood","Risk of listeria and parasites. Fine if cooked through."],shell:["Raw shellfish","Risk of listeria and viruses."],merc1:["Fish very high in mercury","Swordfish, marlin, shark, lamprey: avoid."],merc2:["Fish to limit (mercury)","No more than 150 g a week (tuna, sea bass, sea bream, monkfish, pike…)."],charc:["Raw or dry-cured meat","Risk of toxoplasmosis and listeria. Fine if cooked."],pate:["Pâté, rillettes, foie gras or aspic","Listeria risk."],meat:["Raw or undercooked meat","Toxoplasmosis risk: cook through."],egg:["Raw or undercooked egg","Salmonella risk, except pasteurised eggs (shop-bought products)."],sprout:["Raw sprouts","Risk of listeria and E. coli. Fine if cooked."],energy:["Energy drink","Too much caffeine and stimulants."],caf:["Contains caffeine","No more than about 200 mg a day (2 to 3 cups of coffee)."],liver:["Contains liver","Very high in vitamin A: limit."],lic:["Contains liquorice","Can raise blood pressure: avoid large amounts."],soy:["Soy-based","Limit to 1 soy product a day."],mince:["Minced meat","Cook through, with no pink in the middle."],game:["Wild big game","May contain lead: avoid."],fresh:["Oily freshwater fish","High in PCBs: no more than once every two months."],algae:["Contains seaweed","Very high in iodine: in moderation."],phyto:["Enriched with plant sterols","Not advised for pregnant women (the pack must say so)."],herb:["Herbs or food supplement","Ask your midwife or pharmacist before taking it."],softmould:["Soft mould-ripened or blue cheese","Avoid even if pasteurised, unless cooked until steaming hot."]},
+};
 
-// Règles à partir des faits extraits d'une étiquette (Claude ou Open Food Facts)
+// ---------- Langue ----------
+let lang="fr";
+try{ lang=localStorage.getItem("bumpy-lang")||""; }catch(e){}
+if(!UI[lang]) lang=((navigator.language||"fr").slice(0,2).toLowerCase()); if(!UI[lang]) lang="fr";
+const t=k=>UI[lang][k]??UI.fr[k];
+let country="fr";
+try{ country=localStorage.getItem("bumpy-country")||""; }catch(e){}
+if(!COUNTRIES[country]){ const nl=(navigator.language||"").toLowerCase(); country=/-gb$/.test(nl)||nl==="en"?"uk":nl.startsWith("de")?"de":"fr"; }
+const $=id=>document.getElementById(id), res=$("result");
+function applyLang(){
+  document.documentElement.lang=lang; $("lang").value=lang;
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll("[data-ih]").forEach(e=>e.innerHTML=t(e.dataset.ih));
+  $("q").placeholder=t("ph"); $("q").setAttribute("aria-label",t("ph"));
+  $("shoot").setAttribute("aria-label",t("shootT"));
+  $("country").innerHTML=Object.keys(COUNTRIES).map(c=>`<option value="${c}">${COUNTRIES[c][lang]}</option>`).join(""); $("country").value=country;
+  $("srcList").innerHTML=COUNTRY_SRC[country];
+  $("chips").innerHTML=CHIP_IDX.map((fi,i)=>`<button class="chip" type="button" data-food="${fi}">${esc(t("chips")[i])}</button>`).join("");
+  drawHist(); if(last) redraw();
+}
+$("country").addEventListener("change",e=>{ country=e.target.value; try{localStorage.setItem("bumpy-country",country)}catch(x){} applyLang(); });
+$("lang").addEventListener("change",e=>{ lang=e.target.value; try{localStorage.setItem("bumpy-lang",lang)}catch(x){} applyLang(); });
+
+const norm=s=>(s||"").toLowerCase().replace(/œ/g,"oe").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ß/g,"ss").replace(/\s+/g," ").trim();
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---------- Règles à partir des faits (Claude ou Open Food Facts) ----------
 function rulesFromFacts(f){
-  const out=[]; const add=(lvl,t,r,s)=>out.push({lvl,t,r,s:SRC[s]});
-  if(f.alcool && !f.zero_alcool) add("bad","Contient de l'alcool","Il n'existe pas de quantité d'alcool sans risque pendant la grossesse.","alcool");
-  if(f.alcool && f.zero_alcool) add("warn","Boisson « sans alcool »","Vérifiez qu'il est écrit 0,0 % : sinon il peut rester jusqu'à 1,2 % d'alcool.","alcool");
-  if(f.lait_cru && f.pate_pressee_cuite) add("warn","Fromage au lait cru à pâte pressée cuite","Autorisé à condition de retirer la croûte.","listeria");
-  else if(f.lait_cru) add("bad","Au lait cru","Les produits au lait cru peuvent contenir listeria. Possible seulement s'ils sont bien cuits (gratin, tarte).","listeria");
-  if(f.poisson_fume_ou_cru) add("bad","Poisson ou produit de la mer cru, fumé ou mariné","Risque de listeria et de parasites. Possible s'il est cuit à cœur.","listeria");
-  if(f.coquillages_crus) add("bad","Coquillages crus","Risque de listeria et de virus.","listeria");
-  if(f.poisson_predateur==="eviter") add("bad","Poisson très chargé en mercure","Espadon, marlin, requin, lamproie : à éviter.","mercure");
-  if(f.poisson_predateur==="limiter") add("warn","Poisson à limiter (mercure)","Pas plus de 150 g par semaine (thon, bar, dorade, lotte, brochet…).","mercure");
-  if(f.charcuterie_crue) add("bad","Charcuterie crue ou séchée","Risque de toxoplasmose et de listeria. Possible si elle est cuite.","toxo");
-  if(f.pate_rillettes_foie_gras) add("bad","Pâté, rillettes, foie gras ou produit en gelée","Risque de listeria.","listeria");
-  if(f.viande_crue) add("bad","Viande crue ou peu cuite","Risque de toxoplasmose : à cuire à cœur.","toxo");
-  if(f.oeuf_cru) add("bad","Œuf cru ou peu cuit","Risque de salmonelle, sauf œufs pasteurisés (produits industriels).","salmo");
-  if(f.graines_germees_crues) add("bad","Graines germées crues","Risque de listeria et d'E. coli. Possible si elles sont cuites.","listeria");
-  if(f.boisson_energisante) add("bad","Boisson énergisante","Trop riche en caféine et en stimulants.","cafeine");
-  else if(f.cafeine) add("warn","Contient de la caféine","Pas plus de 200 mg par jour environ (2 à 3 tasses de café).","cafeine");
-  if(f.foie) add("warn","Contient du foie","Très riche en vitamine A : à limiter.","vitA");
-  if(f.reglisse) add("warn","Contient de la réglisse","Peut faire monter la tension : à éviter en quantité.","reglisse");
-  if(f.soja) add("warn","À base de soja","À limiter à 1 produit au soja par jour.","soja");
-  if(f.viande_hachee) add("warn","Viande hachée","À cuire à cœur, sans rose au centre.","ecoli");
-  if(f.gibier) add("bad","Grand gibier sauvage","Peut contenir du plomb : à éviter.","plomb");
-  if(f.poisson_eau_douce) add("warn","Poisson d'eau douce gras","Très chargé en PCB : au maximum une fois tous les deux mois.","pcb");
-  if(f.algues) add("warn","Contient des algues","Très riches en iode : avec modération.","iode");
-  if(f.phytosterols) add("bad","Enrichi en phytostérols","Déconseillé aux femmes enceintes (mention obligatoire sur l'emballage).","phyto");
-  if(f.plantes) add("warn","Plantes ou complément alimentaire","Demandez l'avis de votre sage-femme ou pharmacien avant d'en prendre.","plantes");
-  if(f.a_consommer_cuit) out.forEach(o=>{ if(["listeria","toxo"].some(k=>o.s===SRC[k]) && o.lvl==="bad"){o.lvl="warn"; o.r+=" Ce produit est fait pour être cuit : cuisez-le bien à cœur.";} });
+  const out=[], ov=OV[country].r;
+  const add=(lvl,id,s)=>{ const o={lvl,id,s}, v=ov[id]; if(v==="nc") o.nc=true; else if(v){ o.lvl=v[0]; o.txt=v[1]; } out.push(o); };
+  if(f.alcool && !f.zero_alcool) add("bad","alc","alcool");
+  if(f.alcool && f.zero_alcool) add("warn","alc0","alcool");
+  if(country==="uk"){ if(f.fromage_mou) add("bad","softmould","listeria"); else if(f.lait_cru && !f.pate_pressee_cuite && !f.fromage_dur) add("bad","raw","listeria"); }
+  else if(f.lait_cru && (f.pate_pressee_cuite || (country==="de" && f.fromage_dur))) add("warn","cpc","listeria");
+  else if(f.lait_cru) add("bad","raw","listeria");
+  if(f.poisson_fume_ou_cru) add("bad","fish","listeria");
+  if(f.coquillages_crus) add("bad","shell","listeria");
+  if(f.poisson_predateur==="eviter") add("bad","merc1","mercure");
+  if(f.poisson_predateur==="limiter") add("warn","merc2","mercure");
+  if(f.charcuterie_crue) add("bad","charc","toxo");
+  if(f.pate_rillettes_foie_gras) add("bad","pate","listeria");
+  if(f.viande_crue) add("bad","meat","toxo");
+  if(f.oeuf_cru) add("bad","egg","salmo");
+  if(f.graines_germees_crues) add("bad","sprout","listeria");
+  if(f.boisson_energisante) add("bad","energy","cafeine"); else if(f.cafeine) add("warn","caf","cafeine");
+  if(f.foie) add("warn","liver","vitA");
+  if(f.reglisse) add("warn","lic","reglisse");
+  if(f.soja) add("warn","soy","soja");
+  if(f.viande_hachee) add("warn","mince","ecoli");
+  if(f.gibier) add("bad","game","plomb");
+  if(f.poisson_eau_douce) add("warn","fresh","pcb");
+  if(f.algues) add("warn","algae","iode");
+  if(f.phytosterols) add("bad","phyto","phyto");
+  if(f.plantes) add("warn","herb","plantes");
+  if(f.a_consommer_cuit) out.forEach(o=>{ if((o.s==="listeria"||o.s==="toxo") && o.lvl==="bad"){ o.lvl="warn"; o.cooked=true; } });
   return out;
 }
+const srcLine=(k,nc)=>SRC[lang][k]+" ("+(k==="phyto"?"EFSA, EU":nc?"ANSES, France":COUNTRIES[country].auth)+")";
+const findingText=o=>{ const r=(RT[lang]||RT.fr)[o.id]; let why=o.txt?o.txt[lang]:r[1]; if(o.nc) why=t("nc")+" "+why; return {lvl:o.lvl,t:r[0],r:why+(o.cooked?" "+t("cooked"):""),s:srcLine(o.s,o.nc)}; };
+function foodView(i){ const f=FOODS[i], tx=FT[lang][i], v=OV[country].f[i]; let lvl=f[1], why=tx[1], nc=false;
+  if(v==="nc"){ nc=true; why=t("nc")+" "+why; } else if(v){ lvl=v[0]; why=v[1][lang]; }
+  return {lvl,t:tx[0],r:why,s:srcLine(f[2],nc)}; }
 
-// Détection par mots-clés sur un texte (données Open Food Facts)
+// Détection par mots-clés (données Open Food Facts)
 function factsFromText(txt){
-  const t=norm(txt), has=re=>re.test(t);
-  const ta=t.replace(/non-alcoholic[a-z-]*/g," ").replace(/vinaigre( de vin)?|vinegar/g," ").replace(/sans alcool|alcohol-free/g," ");
+  const t0=norm(txt)
+    .replace(/(peut contenir|traces? (eventuelles? )?(de |d'))[^.]*\.?/g," ")
+    .replace(/(may contain|traces? of)[^.]*\.?/g," ")
+    .replace(/lecithines?\W*(de\W*)?soja\W?|soy(a)? lecithins?|lecithins? \(?soy(a)?\)?/g," ")
+    .replace(/aromes?[^,;.]*alcool[^,;.]*/g," ");
+  const has=re=>re.test(t0);
+  const ta=t0.replace(/non-alcoholic[a-z-]*/g," ").replace(/vinaigre( de vin)?|vinegar/g," ").replace(/sans alcool|alcohol-free/g," ");
   return {
     lait_cru: has(/lait.cru|raw.milk/),
+    fromage_mou: has(/soft-cheeses|bloomy|camembert|\bbrie\b|blue-cheeses|roquefort|gorgonzola|pate molle|croute fleurie|\bbleu d/),
+    fromage_dur: has(/hard-cheeses|pressed-cooked|cooked-pressed|cheddar|parmesan|comte|emmental|gruyere|beaufort|bergkase|pate pressee/),
     pate_pressee_cuite: has(/comte|emmental|beaufort|gruyere|parmesan|parmigiano|abondance|pressed-cooked|cooked-pressed|pate pressee cuite/),
     alcool: /\b(vins?|wines?|bieres?|beers?|cidres?|ciders?|alcool|spiritueux|spirits|liqueurs?|champagne|rhum|vodka|whisky|alcoholic-beverages)\b/.test(ta) || has(/sans alcool|alcohol-free|non-alcoholic-beers?|biere sans alcool/),
     zero_alcool: has(/sans alcool|non-alcoholic|alcohol-free|0[,.]0 ?%/),
@@ -226,7 +331,7 @@ function factsFromText(txt){
     boisson_energisante: has(/energy-drink|energisante|energy drink/),
     poisson_fume_ou_cru: has(/(saumon|truite|poisson|hareng|haddock|maquereau|anguille|salmon|trout|fish)s?[ -]+fumee?s?|smoked-(salmon|fish|trout)|sushi|sashimi|tarama|gravlax|surimi|crevettes decortiquees/),
     coquillages_crus: has(/huitre|oyster/),
-    poisson_predateur: has(/espadon|swordfish|marlin|requin|shark|lamproie|siki/) ? "eviter" : has(/\bthon\b|tuna|\bbar\b|dorade|daurade|lotte|brochet|\braie\b|fletan|bonite|anguille/) ? "limiter" : null,
+    poisson_predateur: has(/espadon|swordfish|marlin|requin|shark|lamproie|siki/)?"eviter":has(/\bthon\b|tuna|\bbar\b|dorade|daurade|lotte|brochet|\braie\b|fletan|bonite|anguille/)?"limiter":null,
     charcuterie_crue: has(/jambon cru|saucisson|chorizo|coppa|bresaola|viande sechee|grisons|salami|prosciutto|serrano|bayonne|dried-hams|dry-sausages|rosette/),
     pate_rillettes_foie_gras: has(/rillettes?|\bpates? (de (campagne|foie|lapin|canard|porc|volaille|tete|gibier|sanglier)|en croute|forestier|breton)|foie.gras|foies-gras|terrine|en gelee|pates-de-campagne|liver-pates/),
     viande_crue: has(/tartare|carpaccio/),
@@ -234,7 +339,7 @@ function factsFromText(txt){
     graines_germees_crues: has(/graines germees|alfalfa|germes de soja/),
     foie: has(/\bfoies?\b|\bliver\b/) && !has(/foie.gras|foies-gras/),
     reglisse: has(/reglisse|liquorice|licorice|glycyrrhiz/),
-    soja: has(/\bsoja\b|\bsoy\b|tofu/) && !has(/lecithine de soja|soy lecithin|lecithines? de soja/),
+    soja: has(/\bsoja\b|\bsoy\b|tofu/),
     viande_hachee: has(/steak hache|viande hachee|ground-beef|minced|hamburger|burger/),
     gibier: has(/sanglier|chevreuil|\bcerf\b|biche|gibier|\bvenison\b|wild-boar/),
     poisson_eau_douce: has(/\bcarpe\b|barbeau|\bbreme\b|silure/),
@@ -248,69 +353,94 @@ function factsFromText(txt){
 function searchFoods(q){
   const n=norm(q); if(!n) return [];
   const word=k=>new RegExp("(^|[^a-z0-9])"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[^a-z0-9])").test(n);
-  const scored=FOODS.map(f=>{ const keys=f[1].split("|"); let s=0;
+  const scored=FOODS.map((f,i)=>{ const keys=f[0].split("|"); let s=0;
     for(const k of keys){ if(n===k) s=Math.max(s,100+k.length); else if(word(k)) s=Math.max(s,50+k.length); else if(k.includes(n)&&n.length>=3) s=Math.max(s,20+n.length); }
-    if(norm(f[0]).includes(n)&&n.length>=3) s=Math.max(s,30);
-    return {f,s}; }).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
-  return scored.slice(0,3).map(x=>x.f);
+    if(n.length>=3) for(const lg in FT){ const lab=norm(FT[lg][i][0]); if(lab===n) s=Math.max(s,100+n.length); else if(lab.includes(n)) s=Math.max(s,30); }
+    return {i,s}; }).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+  return scored.slice(0,3).map(x=>x.i);
 }
 
 // ---------- Affichage ----------
-const $=id=>document.getElementById(id), res=$("result");
-const VERD={bad:["v-bad","!","À éviter"],warn:["v-warn","~","Avec précaution"],ok:["v-ok","✓","Compatible a priori"],unk:["v-unk","?","Information insuffisante"]};
+const SYM={bad:["v-bad","!"],warn:["v-warn","~"],ok:["v-ok","✓"],unk:["v-unk","?"]};
 const worst=list=>list.reduce((w,x)=>L[x.lvl]>L[w]?x.lvl:w,"ok");
+let last=null; // ce qui est affiché, pour le retraduire et le signaler
 
-function render({name, meta, findings, level, img, note}){
-  const [cls,sym,label]=VERD[level];
-  const sub={bad:"Mieux vaut ne pas en consommer pendant la grossesse.",warn:"Possible, sous conditions : lisez pourquoi.",ok:"Aucun risque identifié dans les recommandations françaises.",unk:"Nous n'avons pas pu vérifier. Dans le doute, abstenez-vous ou demandez à votre sage-femme."}[level];
-  res.innerHTML=`<div class="card">${img?`<img class="preview" src="${img}" alt="">`:""}
-    <div class="verdict ${cls}"><div class="dot" aria-hidden="true">${sym}</div><div><h2>${label}</h2><p>${sub}</p></div></div>
-    ${name?`<p class="prod">${esc(name)}</p>`:""}${meta?`<p class="meta">${esc(meta)}</p>`:""}
-    ${findings.length?`<ul class="why">${findings.map(f=>`<li><span class="lvl ${f.lvl}">${VERD[f.lvl][2]}</span><b>${esc(f.t)}</b>${esc(f.r)}<br><small>${esc(f.s||"")}</small></li>`).join("")}</ul>`:""}
-    ${note?`<p class="ask">${esc(note)}</p>`:""}</div>`;
-  res.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
-  if(name) saveHist(name, level);
+function redraw(){
+  const d=last; let name=d.name||"", findings=[], level=d.level, meta=d.meta||[], note=d.note||[], alts="";
+  if(d.kind==="food"){ const fv=foodView(d.i); name=fv.t; findings=[fv]; level=fv.lvl;
+    if(d.alts&&d.alts.length) alts=`<p class="ask">${esc(t("also"))}</p><div class="chips">${d.alts.map(i=>`<button class="chip" type="button" data-food="${i}">${esc(FT[lang][i][0].split(" (")[0])}</button>`).join("")}</div>`; }
+  else { const raw=d.facts?rulesFromFacts(d.facts):[]; findings=raw.map(findingText); level=raw.length?worst(raw):(d.facts&&d.sure?"ok":"unk"); }
+  const tr=x=>Array.isArray(x)?x.map(p=>p.k?t(p.k):p.v).join(" "):x;
+  const metaS=tr(meta), noteS=tr(note);
+  res.innerHTML=`<div class="card">${d.img?`<img class="preview" src="${d.img}" alt="">`:""}
+    <div class="verdict ${SYM[level][0]}"><div class="dot" aria-hidden="true">${SYM[level][1]}</div><div><h2>${esc(t("v_"+level))}</h2><p>${esc(t("sub_"+level))}</p></div></div>
+    ${name?`<p class="prod">${esc(name)}</p>`:""}${metaS?`<p class="meta">${esc(metaS)}</p>`:""}
+    ${findings.length?`<ul class="why">${findings.map(f=>`<li><span class="lvl ${f.lvl}">${esc(t("v_"+f.lvl))}</span><b>${esc(f.t)}</b>${esc(f.r)}<br><small>${esc(f.s||"")}</small></li>`).join("")}</ul>`:""}
+    ${noteS?`<p class="ask">${esc(noteS)}</p>`:""}${alts}
+    <div class="report"><button type="button" id="repBtn">${esc(t("report"))}</button><div id="repForm"></div></div></div>`;
+  return {name,level};
 }
-function loading(msg,img){ res.innerHTML=`<div class="card">${img?`<img class="preview" src="${img}" alt="">`:""}<div class="loading"><div class="spin"></div><span>${esc(msg)}</span></div></div>`; }
+function render(d){
+  last=d; const {name,level}=redraw();
+  res.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
+  if(name) saveHist(name,level);
+}
+function loading(k,img,extra){ last=null; res.innerHTML=`<div class="card">${img?`<img class="preview" src="${img}" alt="">`:""}<div class="loading"><div class="spin"></div><span>${esc(t(k)+(extra?" "+extra:""))}</span></div></div>`; }
+
+// ---------- Signaler une erreur (issue GitHub pré-remplie, rien n'est envoyé sans action de l'utilisatrice) ----------
+function reportText(reason,comment){
+  const d=last||{}, name=res.querySelector(".prod")?.textContent||"", verdict=res.querySelector(".verdict h2")?.textContent||"";
+  const why=[...res.querySelectorAll(".why b")].map(b=>"- "+b.textContent).join("\n");
+  return `**Motif / Reason:** ${reason}\n\n**Produit / Product:** ${name||"-"}\n**Code-barres / Barcode:** ${d.code||"-"}\n**Source:** ${d.src||"-"}\n**Verdict affiché / Shown:** ${verdict}\n**Raisons affichées / Reasons shown:**\n${why||"-"}\n**Langue / Language:** ${lang}\n\n**Commentaire / Comment:**\n${comment||"-"}`;
+}
+res.addEventListener("click",e=>{
+  const fb=e.target.closest("[data-food]"); if(fb){ showFood(+fb.dataset.food); return; }
+  if(e.target.id==="repBtn"){
+    const box=$("repForm"); if(box.innerHTML){ box.innerHTML=""; return; }
+    box.innerHTML=`<div class="rform"><select id="repWhy">${["rWrong","rProduct","rMissing","rOther"].map(k=>`<option value="${k}">${esc(t(k))}</option>`).join("")}</select>
+      <textarea id="repTxt" maxlength="800" placeholder="${esc(t("rComment"))}" aria-label="${esc(t("rComment"))}"></textarea>
+      <small>${esc(t("rPublic"))}</small>
+      <div class="row"><a class="btn" id="repSend" href="#" target="_blank" rel="noopener">${esc(t("rSend"))}</a><button class="btn ghost" type="button" id="repCopy">${esc(t("rCopy"))}</button></div></div>`;
+    const upd=()=>{ const reason=t($("repWhy").value), body=reportText(reason,$("repTxt").value.trim()), title=`[${reason}] ${res.querySelector(".prod")?.textContent||"Bumpy"}`.slice(0,120);
+      $("repSend").href=`${REPO}/issues/new?labels=signalement&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`; };
+    $("repWhy").addEventListener("change",upd); $("repTxt").addEventListener("input",upd); upd();
+    $("repCopy").addEventListener("click",async ev=>{ try{ await navigator.clipboard.writeText(reportText(t($("repWhy").value),$("repTxt").value.trim())); ev.target.textContent=t("rCopied"); }catch(x){} });
+  }
+});
 
 // ---------- Historique (sur le téléphone uniquement) ----------
 const HK="bumpy-hist";
 function getHist(){ try{return JSON.parse(localStorage.getItem(HK))||[]}catch(e){return []} }
 function saveHist(name,level){ try{ const h=getHist().filter(x=>x.n!==name); h.unshift({n:name,l:level}); localStorage.setItem(HK,JSON.stringify(h.slice(0,8))); }catch(e){} drawHist(); }
-function drawHist(){ const h=getHist(); $("hist").innerHTML=h.length?h.map(x=>`<li><span>${esc(x.n)}</span><span class="lvl ${esc(x.l)}">${VERD[x.l]?.[2]||""}</span></li>`).join(""):`<li class="empty">Rien pour l'instant. Vos vérifications restent sur ce téléphone.</li>`; }
+function drawHist(){ const h=getHist(); $("hist").innerHTML=h.length?h.map(x=>`<li><span>${esc(x.n)}</span><span class="lvl ${esc(x.l)}">${esc(SYM[x.l]?t("v_"+x.l):"")}</span></li>`).join(""):`<li class="empty">${esc(t("histEmpty"))}</li>`; }
 
 // ---------- Recherche texte ----------
-function showFood(f){ render({name:f[0], findings:[{lvl:f[2],t:f[0],r:f[3],s:SRC[f[4]]}], level:f[2]}); }
+function showFood(i,alts){ render({kind:"food",i,alts,src:"liste Bumpy"}); }
 async function onSearch(q){
   q=q.trim(); if(!q) return;
   if(/^\d{8,14}$/.test(q)) return lookupBarcode(q,null);
   const hits=searchFoods(q);
-  if(hits.length) { showFood(hits[0]);
-    if(hits.length>1) res.querySelector(".card").insertAdjacentHTML("beforeend",`<p class="ask">Vous pensiez peut-être aussi à :</p><div class="chips">${hits.slice(1).map((h,i)=>`<button class="chip" data-alt="${FOODS.indexOf(h)}">${esc(h[0].split(" (")[0])}</button>`).join("")}</div>`);
-    return; }
+  if(hits.length) return showFood(hits[0],hits.slice(1));
   const s=await getSample();
-  if(s){ loading("Analyse de « "+q+" »…"); try{ const facts=await askClaude(s,`Aliment ou produit décrit par l'utilisatrice : "${q}"`,null); return showFacts(facts,null,"Analyse du nom du produit"); }catch(e){} }
-  render({name:q, findings:[], level:"unk", note:"Cet aliment n'est pas encore dans notre liste. Essayez un mot plus simple ou prenez l'étiquette en photo."});
+  if(s){ loading("analysing"); try{ const facts=await askClaude(s,`Aliment ou produit décrit par l'utilisatrice : "${q}"`,null); return showFacts(facts,null,[{k:"nameAnalysis"}],null); }catch(e){} }
+  render({kind:"facts",name:q,raw:[],level:"unk",note:[{k:"notInList"}],src:"recherche texte"});
 }
 $("search").addEventListener("submit",e=>{e.preventDefault(); onSearch($("q").value);});
-res.addEventListener("click",e=>{const b=e.target.closest("[data-alt]"); if(b) showFood(FOODS[+b.dataset.alt]);});
-const CH=["Camembert","Comté","Saumon fumé","Sushi","Jambon cru","Café","Thon","Mayonnaise"];
-$("chips").innerHTML=CH.map(c=>`<button class="chip" type="button">${c}</button>`).join("");
-$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip"); if(b){$("q").value=b.textContent; onSearch(b.textContent);}});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-food]"); if(b){ $("q").value=b.textContent; showFood(+b.dataset.food); }});
 
 // ---------- Photo ----------
 $("shoot").addEventListener("click",()=>$("file").click());
 $("file").addEventListener("change",async e=>{
   const file=e.target.files[0]; e.target.value=""; if(!file) return;
   const {blob,url}=await shrink(file);
-  loading("Lecture du code-barres…",url);
+  loading("readingCode",url);
   const code=await readBarcode(blob).catch(()=>null);
   if(code){ const ok=await lookupBarcode(code,url,true); if(ok) return; }
   const s=await getSample();
-  if(!s) return render({img:url,findings:[],level:"unk",name:code?("Code-barres "+code):"",note:"La lecture de l'étiquette n'est pas disponible ici. Tapez le nom du produit dans le champ de recherche."});
-  loading("Lecture de l'étiquette…",url);
-  try{ const facts=await askClaude(s,"Voici la photo d'un produit alimentaire (code-barres, emballage, étiquette ou liste d'ingrédients).",blob); showFacts(facts,url,code?("Code-barres "+code+" · lu sur la photo"):"Lu sur la photo"); }
-  catch(err){ render({img:url,findings:[],level:"unk",note:err&&err.code==="rate_limited"?"Trop de demandes d'un coup. Réessayez dans une minute.":"Impossible de lire l'étiquette. Reprenez la photo de plus près, bien éclairée, ou tapez le nom du produit."}); }
+  if(!s) return render({kind:"facts",img:url,raw:[],level:"unk",name:code?(t("barcode")+" "+code):"",code,note:[{k:"labelUnavailable"}],src:"photo"});
+  loading("readingLabel",url);
+  try{ const facts=await askClaude(s,"Voici la photo d'un produit alimentaire (code-barres, emballage, étiquette ou liste d'ingrédients).",blob); showFacts(facts,url,code?[{k:"barcode"},{v:code+" ·"},{k:"fromPhoto"}]:[{k:"fromPhoto"}],code); }
+  catch(err){ render({kind:"facts",img:url,raw:[],level:"unk",code,note:[{k:err&&err.code==="rate_limited"?"rate":"cantRead"}],src:"photo"}); }
 });
 
 function shrink(file){ return new Promise(ok=>{ const img=new Image(); const u=URL.createObjectURL(file);
@@ -328,22 +458,21 @@ async function readBarcode(blob){
 
 // Open Food Facts : fonctionne quand l'app est hébergée hors de Claude
 async function lookupBarcode(code,img,silent){
-  loading("Recherche du produit "+code+"…",img);
+  loading("searching",img,code);
   try{
-    const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),6000);
-    const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_fr,brands,categories_tags,ingredients_text_fr,ingredients_text,labels_tags`,{signal:ctl.signal}); clearTimeout(t);
+    const ctl=new AbortController(); const tm=setTimeout(()=>ctl.abort(),6000);
+    const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_${lang},product_name_fr,brands,categories_tags,ingredients_text_fr,ingredients_text_en,ingredients_text,labels_tags`,{signal:ctl.signal}); clearTimeout(tm);
     const j=await r.json();
     if(j.status!==1||!j.product) throw 0;
-    const p=j.product, name=[p.product_name_fr||p.product_name,p.brands].filter(Boolean).join(" · ")||("Produit "+code);
-    const ingr=p.ingredients_text_fr||p.ingredients_text||"";
+    const p=j.product, name=[p["product_name_"+lang]||p.product_name||p.product_name_fr,p.brands].filter(Boolean).join(" · ")||(t("barcode")+" "+code);
+    const ingr=[p.ingredients_text_fr,p.ingredients_text_en,p.ingredients_text].filter(Boolean).join(" ");
     const txt=[name,ingr,(p.categories_tags||[]).join(" "),(p.labels_tags||[]).join(" ")].join(" ");
-    const findings=rulesFromFacts(factsFromText(txt));
     const thin=!ingr && !(p.categories_tags||[]).length;
-    render({img,name,meta:"Code-barres "+code+" · données Open Food Facts",findings,level:findings.length?worst(findings):(thin?"unk":"ok"),note:thin?"Ce produit est peu renseigné dans Open Food Facts : vérifiez l'étiquette.":""});
+    render({kind:"facts",img,name,code,facts:factsFromText(txt),sure:!thin,meta:[{k:"barcode"},{v:code+" ·"},{k:"off"}],note:thin?[{k:"thin"}]:[],src:"Open Food Facts"});
     return true;
   }catch(e){
     if(silent) return false;
-    render({img,name:"Code-barres "+code,findings:[],level:"unk",note:"Recherche par code-barres indisponible dans cette version. Prenez l'étiquette en photo ou tapez le nom du produit."});
+    render({kind:"facts",img,name:t("barcode")+" "+code,code,raw:[],level:"unk",note:[{k:"offNo"}],src:"Open Food Facts"});
     return true;
   }
 }
@@ -354,12 +483,14 @@ function getSample(){ if(!sampleP) sampleP=(window.claude&&window.claude.use?win
 async function askClaude(s,intro,blob){
   const prompt=`${intro}
 Tu aides une application d'information alimentaire pour femmes enceintes. Ne donne AUCUN verdict ni conseil : extrais seulement des faits.
-Réponds UNIQUEMENT par un objet JSON avec ces clés :
+Réponds UNIQUEMENT par un objet JSON avec ces clés (écris "produit" et "resume" en ${t("langName")}) :
 {"produit": nom court du produit et marque si visible (string),
 "lisible": true si tu as pu identifier le produit avec assez de confiance, sinon false,
 "resume": ce que tu as lu d'utile en une phrase (string),
 "lait_cru": true si le produit est ou contient du lait cru / "au lait cru" (y compris crème crue, beurre cru) / fromage AOP traditionnellement au lait cru sans mention pasteurisé,
 "pate_pressee_cuite": true si fromage à pâte pressée cuite (comté, emmental, beaufort, gruyère, parmesan, abondance),
+"fromage_mou": true si fromage à pâte molle à croûte fleurie ou lavée (brie, camembert, chèvre à croûte blanche) ou bleu à pâte molle,
+"fromage_dur": true si fromage à pâte dure ou pressée (cheddar, comté, parmesan, tomme, gouda…),
 "alcool": true si contient de l'alcool (y compris boisson "sans alcool"), "zero_alcool": true si boisson dite sans alcool,
 "cafeine": true si café, thé, cola, guarana, maté ou caféine, "boisson_energisante": true/false,
 "poisson_fume_ou_cru": true si poisson ou fruit de mer cru, fumé, mariné, sushi, tarama, surimi, crevettes décortiquées cuites,
@@ -370,29 +501,27 @@ Réponds UNIQUEMENT par un objet JSON avec ces clés :
 "viande_crue": true si viande crue à consommer telle quelle (tartare, carpaccio),
 "oeuf_cru": true si contient de l'œuf cru non pasteurisé,
 "graines_germees_crues": true/false, "foie": true si contient du foie (hors foie gras), "reglisse": true/false,
-"soja": true si à base de soja (pas la simple lécithine de soja),
+"soja": true si à base de soja (pas la simple lécithine de soja ni des traces),
 "viande_hachee": true si steak haché, viande hachée ou burger, "gibier": true si grand gibier sauvage (sanglier, chevreuil, cerf),
 "poisson_eau_douce": true si anguille, carpe, barbeau, brème ou silure, "algues": true si contient des algues ou de la spiruline,
 "phytosterols": true si enrichi en phytostérols/stérols végétaux (margarine ou yaourt anti-cholestérol), "plantes": true si tisane de plantes médicinales, complément alimentaire ou huile essentielle,
 "a_consommer_cuit": true si le produit est vendu pour être cuit avant consommation (pizza à cuire, lardons, quiche à réchauffer)}
-Mets false ou null quand l'information est absente. N'invente rien.`;
+Ignore les mentions "peut contenir des traces de". Mets false ou null quand l'information est absente. N'invente rien.`;
   const opts={modelTier:"default"}; if(blob) opts.images=[blob];
   const r=await s(prompt,opts);
   const m=(r.text||"").match(/\{[\s\S]*\}/); if(!m) throw new Error("no json");
   return JSON.parse(m[0]);
 }
-function showFacts(f,img,meta){
-  const findings=rulesFromFacts(f||{});
-  let level=findings.length?worst(findings):"ok";
-  if(!f||!f.lisible) level=findings.length?(worst(findings)==="ok"?"unk":worst(findings)):"unk";
-  render({img,name:(f&&f.produit)||"",meta,findings,level,note:(f&&f.resume?"Lu : "+f.resume+" ":"")+"Vérifiez toujours l'étiquette : la lecture automatique peut se tromper."});
+function showFacts(f,img,meta,code){
+  const note=[]; if(f&&f.resume){ note.push({k:"read"}); note.push({v:String(f.resume)}); } note.push({k:"verify"});
+  render({kind:"facts",img,name:(f&&f.produit)?String(f.produit):"",code,facts:f||{},sure:!!(f&&f.lisible),meta,note,src:"Claude (photo ou texte)"});
 }
 
 // Scan en direct : seulement hors de Claude (la page Claude n'a pas accès à la caméra)
 let liveCtl=null;
 const hosted=!(window.claude&&window.claude.use) && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
 if(hosted) $("liveBtn").classList.remove("hide");
-function stopLive(){ try{liveCtl&&liveCtl.stop()}catch(e){} try{const v=$("vid"); v.srcObject&&v.srcObject.getTracks().forEach(t=>t.stop()); v.srcObject=null;}catch(e){} liveCtl=null; $("cam").classList.add("hide"); }
+function stopLive(){ try{liveCtl&&liveCtl.stop()}catch(e){} try{const v=$("vid"); v.srcObject&&v.srcObject.getTracks().forEach(x=>x.stop()); v.srcObject=null;}catch(e){} liveCtl=null; $("cam").classList.add("hide"); }
 $("camClose").addEventListener("click",stopLive);
 $("liveBtn").addEventListener("click",async()=>{
   $("cam").classList.remove("hide");
@@ -401,10 +530,10 @@ $("liveBtn").addEventListener("click",async()=>{
     const reader=new Z.BrowserMultiFormatReader(hints); let done=false;
     liveCtl={stop:()=>reader.reset()};
     await reader.decodeFromConstraints({video:{facingMode:"environment"}},$("vid"),(r)=>{ if(r&&!done){ done=true; const code=r.getText(); stopLive(); if(navigator.vibrate) navigator.vibrate(80); lookupBarcode(code,null); } });
-  }catch(e){ stopLive(); render({findings:[],level:"unk",note:"La caméra n'est pas accessible. Autorisez-la dans les réglages du navigateur, ou utilisez « Photographier le produit »."}); }
+  }catch(e){ stopLive(); render({kind:"facts",raw:[],level:"unk",note:[{k:"camErr"}],src:"camera"}); }
 });
 
-drawHist();
+applyLang();
 }
 </script>
 </body>
