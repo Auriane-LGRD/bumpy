@@ -512,7 +512,7 @@ const HEAD=/^(entrees?|plats?|desserts?|fromages?|boissons?|menu|formule|carte|a
 function menuLines(text){
   const out=[];
   for(let l of String(text).split(/\n+/)){
-    l=l.replace(/\.{2,}|…/g," ").replace(/\d+([.,]\d{1,2})?\s*(€|eur|euros?|£|\$|chf)?/gi," ").replace(/[|_*•·]+/g," ").replace(/\bn[°o]\s*(?=\s|$)/gi," ").replace(/\(\s*[x×]?\s*\)/g," ").replace(/\s+/g," ").trim();
+    l=l.replace(/\.{2,}|…/g," ").replace(/\d+([.,]\d{1,2})?\s*(€|eur|euros?|£|\$|chf)?/gi," ").replace(/[|_*•·]+/g," ").replace(/\bn[°o]\s*(?=\s|$)/gi," ").replace(/\(\s*[x×]?\s*\)/g," ").replace(/\s+/g," ").replace(/[\s.,;:\-–]+$/,"").trim();
     const letters=(l.match(/[a-zà-ÿ]/gi)||[]).length; if(letters<4) continue;
     if(HEAD.test(norm(l))) continue;
     if(out.length && /^[a-zà-ÿ(,]/.test(l) && out[out.length-1].length<140) out[out.length-1]+=" "+l; else out.push(l);
