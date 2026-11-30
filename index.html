@@ -137,6 +137,7 @@ select{font:inherit;font-size:15px;min-height:40px;padding:4px 8px;border-radius
     <p><span data-i="src1"></span> <span id="srcList"></span>.</p>
     <p data-i="src2"></p>
     <p data-i="src3"></p>
+    <p><small>Bumpy · version du 30/11/2026 14:10</small></p>
   </details>
 </main>
 
@@ -466,11 +467,17 @@ const HK="bumpy-hist";
 function getHist(){ try{return JSON.parse(localStorage.getItem(HK))||[]}catch(e){return []} }
 function saveHist(name,level,d){ try{ const keep={...d}; delete keep.img; delete keep.recall; delete keep.fromHist;
   const h=getHist().filter(x=>x.n!==name); h.unshift({n:name,l:level,c:d&&d.code||undefined,t:Date.now(),d:keep}); localStorage.setItem(HK,JSON.stringify(h.slice(0,15))); }catch(e){} drawHist(); }
-function openHist(k){ const x=getHist()[k]; if(!x||!x.d) return; const d={...x.d,fromHist:true}; last=d; redraw();
+function openHist(k){ const x=getHist()[k]; if(!x) return;
+  if(!x.d){ // ancienne entrée sans détails : on refait la vérification
+    if(x.c) return lookupBarcode(x.c,null);
+    const fi=FT.fr.findIndex((_,i)=>Object.keys(FT).some(lg=>FT[lg][i][0]===x.n));
+    if(fi>=0) return showFood(fi);
+    $("q").value=x.n; return onSearch(x.n); }
+  const d={...x.d,fromHist:true}; last=d; redraw();
   res.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
   if(d.code) checkRecall([d.code]).then(l=>{ if(l[0]&&last===d){ d.recall=l[0]; redraw(); } }); }
 function drawHist(){ const h=getHist(); const fmt=ts=>{ try{ return new Date(ts).toLocaleDateString(lang,{day:"numeric",month:"short"}); }catch(e){ return ""; } };
-  $("hist").innerHTML=h.length?h.map((x,k)=>`<li>${x.d?`<button type="button" data-h="${k}">`:`<div class="hist-old">`}<span class="hn">${esc(x.n)}${x.t?`<small>${esc(fmt(x.t))}</small>`:""}</span><span class="lvl ${esc(x.l)}">${esc(SYM[x.l]?t("v_"+x.l):"")}</span>${x.d?"</button>":"</div>"}</li>`).join(""):`<li class="empty">${esc(t("histEmpty"))}</li>`; }
+  $("hist").innerHTML=h.length?h.map((x,k)=>`<li><button type="button" data-h="${k}"><span class="hn">${esc(x.n)}${x.t?`<small>${esc(fmt(x.t))}</small>`:""}</span><span class="lvl ${esc(x.l)}">${esc(SYM[x.l]?t("v_"+x.l):"")}</span></button></li>`).join(""):`<li class="empty">${esc(t("histEmpty"))}</li>`; }
 $("hist").addEventListener("click",e=>{ const b=e.target.closest("[data-h]"); if(b) openHist(+b.dataset.h); });
 
 // ---------- Partager un verdict ----------
@@ -522,13 +529,23 @@ $("chips").addEventListener("click",e=>{const b=e.target.closest("[data-food]");
 // ---------- Mode menu de restaurant ----------
 const HOT=/\b(chaude?s?|gratinee?s?|roties?|rotis?|poelee?s?|grillee?s?|cuite?s?|braisee?s?|mijotee?s?|frite?s?|flambee?s?|au four|hot|baked|grilled|roasted|warm|fried|gebacken|gegrillt|uberbacken|gebraten)\b/;
 const HEAD=/^(entrees?|plats?|desserts?|fromages?|boissons?|menu|formule|carte|a la carte|starters?|mains?|sides?|drinks?|vorspeisen|hauptgerichte|nachspeisen|nachtisch|getranke|accompagnements?|suggestions?)( du jour)?$/;
+const NOISE=/\b(menu|menus|boissons?|compris(es)?|au choix|taille|prix|service|tva|ttc|formule|cb|tickets?|horaires?|ouvert|reservations?|allergenes?|origine|supplements?|drinks?|included|price|served|getranke|inklusive|preis|bedienung|bon appetit|merci)\b/;
+const WORD=/^[(«"']?[\p{L}][\p{L}'’\-]*[)»".,;:!]?$/u;
+function cleanLine(l){
+  l=l.replace(/\.{2,}|…/g," ").replace(/\d+([.,]\d{1,2})?\s*(€|eur|euros?|£|\$|chf)?/gi," ").replace(/[|_*•·~^=+<>{}\[\]#@%&\\\/]+/g," ");
+  // ne garder que de vrais mots (lettres), pas les débris de lecture
+  const toks=l.split(/\s+/).filter(w=>WORD.test(w)).filter(w=>w.replace(/[^\p{L}]/gu,"").length>=2||/^(à|a|y|l'|d')$/i.test(w));
+  return toks.join(" ").replace(/\(\s*\)/g," ").replace(/\s+/g," ").replace(/^[\s.,;:\-–«»"']+|[\s.,;:\-–«»"'(]+$/g,"").trim();
+}
 function menuLines(text){
   const out=[];
-  for(let l of String(text).split(/\n+/)){
-    l=l.replace(/\.{2,}|…/g," ").replace(/\d+([.,]\d{1,2})?\s*(€|eur|euros?|£|\$|chf)?/gi," ").replace(/[|_*•·]+/g," ").replace(/\bn[°o]\s*(?=\s|$)/gi," ").replace(/\(\s*[x×]?\s*\)/g," ").replace(/\s+/g," ").replace(/[\s.,;:\-–]+$/,"").trim();
-    const letters=(l.match(/[a-zà-ÿ]/gi)||[]).length; if(letters<4) continue;
-    if(HEAD.test(norm(l))) continue;
-    if(out.length && /^[a-zà-ÿ(,]/.test(l) && out[out.length-1].length<140) out[out.length-1]+=" "+l; else out.push(l);
+  for(let raw of String(text).split(/\n+/)){
+    const l=cleanLine(raw), n=norm(l);
+    const words=n.split(" ").filter(w=>/[a-z]{3,}/.test(w));
+    if(!words.length || (words.length<2 && n.replace(/[^a-z]/g,"").length<6)) continue;
+    if(HEAD.test(n) || HEAD.test(n.split(/ - | : /)[0]) || NOISE.test(n)) continue;
+    const prev=out[out.length-1];
+    if(prev && /^[a-zà-ÿ(,]/.test(l) && prev.length<140) out[out.length-1]+=" "+l; else out.push(l);
   }
   return out.slice(0,60);
 }
@@ -562,7 +579,13 @@ let tessP=null;
 function loadTesseract(){ if(tessP) return tessP; tessP=new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"; sc.onload=()=>ok(window.Tesseract); sc.onerror=ko; document.head.appendChild(sc); }); return tessP; }
 async function ocrMenu(blob){
   const T=await loadTesseract(); const w=await T.createWorker({fr:"fra",en:"eng",de:"deu"}[lang]||"fra");
-  try{ const {data}=await w.recognize(blob); return data.text||""; } finally{ w.terminate(); }
+  try{
+    const {data}=await w.recognize(blob,{},{text:true,blocks:true});
+    // on écarte les mots et les lignes que le moteur a mal lus (confiance faible)
+    const lines=data.lines||(data.blocks||[]).flatMap(b=>(b.paragraphs||[]).flatMap(p=>p.lines||[]));
+    if(lines&&lines.length) return lines.filter(l=>(l.confidence??100)>=45).map(l=>(l.words||[]).filter(x=>(x.confidence??100)>=55).map(x=>x.text).join(" ")||"").join("\n");
+    return data.text||"";
+  } finally{ w.terminate(); }
 }
 async function claudeMenu(s,blob){
   const r=await s(`Voici la photo d'un menu de restaurant. Recopie chaque plat avec sa description telle qu'écrite (ingrédients, cuisson), un plat par ligne, sans les prix ni les titres de rubriques. Ne donne aucun avis. Réponds UNIQUEMENT en JSON : {"plats":["..."]}`,{modelTier:"default",images:[blob]});
