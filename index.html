@@ -137,7 +137,7 @@ select{font:inherit;font-size:15px;min-height:40px;padding:4px 8px;border-radius
     <p><span data-i="src1"></span> <span id="srcList"></span>.</p>
     <p data-i="src2"></p>
     <p data-i="src3"></p>
-    <p><small>Bumpy · version du 30/11/2026 22:30</small></p>
+    <p><small>Bumpy · version du 30/11/2026 22:40</small></p>
   </details>
 </main>
 
@@ -639,7 +639,8 @@ async function offGet(url,ms){ const ctl=new AbortController(); const tm=setTime
     if(j&&j.product&&(j.status===1||j.status==="success"||j.status===undefined||j.product.product_name||j.product.ingredients_text)) return {p:j.product};
     return {nf:true}; } finally{ clearTimeout(tm); } }
 // Essaie plusieurs adresses d'Open Food Facts : le service est parfois lent ou surchargé
-async function offFetch(code){ const c=encodeURIComponent(code); let nf=false;
+async function offFetch(code){ if(/^\d{12}$/.test(code)){ const r=await offFetch0("0"+code); if(r.p) return r; } return offFetch0(code); }
+async function offFetch0(code){ const c=encodeURIComponent(code); let nf=false;
   for(const [u,ms] of [[`https://world.openfoodfacts.org/api/v2/product/${c}.json?fields=${OFF_FIELDS}`,9000],[`https://world.openfoodfacts.org/api/v0/product/${c}.json?fields=${OFF_FIELDS}`,9000],[`https://${lang==="de"?"de":lang==="en"?"uk":"fr"}.openfoodfacts.org/api/v2/product/${c}.json?fields=${OFF_FIELDS}`,12000]]){
     try{ const r=await offGet(u,ms); if(r.p) return r; nf=true; }catch(e){} }
   return nf?{nf:true}:{down:true}; }
@@ -714,9 +715,9 @@ $("liveBtn").addEventListener("click",async()=>{
   $("cam").classList.remove("hide");
   try{
     const Z=await loadZXing(); const hints=new Map(); hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E]);
-    const reader=new Z.BrowserMultiFormatReader(hints); let done=false;
+    const reader=new Z.BrowserMultiFormatReader(hints); let done=false, prev="", seen=0;
     liveCtl={stop:()=>reader.reset()};
-    await reader.decodeFromConstraints({video:{facingMode:"environment"}},$("vid"),(r)=>{ if(r&&!done){ done=true; const code=r.getText(); stopLive(); if(navigator.vibrate) navigator.vibrate(80); lookupBarcode(code,null); } });
+    await reader.decodeFromConstraints({video:{facingMode:"environment"}},$("vid"),(r)=>{ if(r&&!done){ const code=r.getText(); if(code===prev) seen++; else { prev=code; seen=1; } if(seen<3) return; done=true; stopLive(); if(navigator.vibrate) navigator.vibrate(80); lookupBarcode(code,null); } });
   }catch(e){ stopLive(); render({kind:"facts",raw:[],level:"unk",note:[{k:"camErr"}],src:"camera"}); }
 });
 
