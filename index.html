@@ -77,7 +77,11 @@ a{color:var(--plum)}
 .prefs{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 14px}.prefs label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
 select{font:inherit;font-size:15px;min-height:40px;padding:4px 8px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .report{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
-.report>button{background:none;border:0;color:var(--plum);font:inherit;font-weight:600;min-height:44px;padding:0;cursor:pointer;text-decoration:underline}
+.acts{display:flex;flex-wrap:wrap;gap:4px 20px}
+.recall{border-radius:16px;padding:14px;margin-bottom:14px;background:var(--badbg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--bad)}
+.recall b{display:block;color:var(--bad);font-size:17px}.recall p{margin:6px 0 0;font-size:15px}.recall small{color:var(--soft);font-size:13px}
+#recallHist:empty{display:none}#recallHist{margin-top:20px}
+.report>button,.acts>button{background:none;border:0;color:var(--plum);font:inherit;font-weight:600;min-height:44px;padding:0;cursor:pointer;text-decoration:underline}
 .rform{display:grid;gap:8px;margin-top:6px}
 .rform textarea{font:inherit;font-size:16px;min-height:80px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .rform .row{display:flex;flex-wrap:wrap;gap:8px}
@@ -88,7 +92,8 @@ select{font:inherit;font-size:15px;min-height:40px;padding:4px 8px;border-radius
 <body>
 <main>
   <header><div class="logo"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#7b2d8e"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="url(#lg)"/><path d="M138 268 L214 344 C318 344 384 262 372 150" fill="none" stroke="#fff" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/></svg>Bumpy</div><span class="tag" data-i="tag"></span></header>
-  <div class="prefs"><label><span data-i="countryL"></span><select id="country"></select></label><label><span data-i="langL"></span><select id="lang"><option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option></select></label></div>
+  <div class="prefs"><label><span data-i="countryL"></span><select id="country"></select></label><label><span data-i="langL"></span><select id="lang"><option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option></select></label><label><span data-i="toxoL"></span><select id="toxo"></select></label></div>
+  <div id="recallHist" aria-live="polite"></div>
   <h1 data-i="h1"></h1>
 
   <input id="file" type="file" accept="image/*" class="hide">
@@ -132,18 +137,18 @@ const GC_CODE="bumpyapp"; // code GoatCounter d'Auriane : statistiques anonymes,
 const UI={
 fr:{tag:"Version de test",h1:"Je peux en manger enceinte ?",shootT:"Photographier le produit",shootS:"Le code-barres, l'étiquette du fromager ou la liste d'ingrédients",live:"Scanner le code-barres en direct",camHint:"Placez le code-barres dans le cadre",close:"Fermer",or:"ou",ph:"Ex. camembert, saumon fumé, café",check:"Vérifier",histT:"Mes dernières vérifications",histEmpty:"Rien pour l'instant. Vos vérifications restent sur ce téléphone.",noticeB:"Ceci n'est pas un avis médical.",notice:"Bumpy donne une information générale tirée des recommandations officielles du pays choisi. Elle ne remplace pas votre sage-femme ou votre médecin, qui connaissent votre situation (par exemple si vous êtes immunisée contre la toxoplasmose). En cas de doute, abstenez-vous et demandez-leur.",srcT:"Sources et confidentialité",
 src1:"Les règles suivent les recommandations officielles du pays choisi :",
-src2:"Aucun compte, aucune donnée personnelle. L'historique reste sur ce téléphone. Sur le site, une mesure d'audience anonyme et sans cookie (GoatCounter) compte les visites et les verdicts, sans jamais le nom des produits. Quand vous prenez une photo, l'image du produit peut être envoyée à Claude uniquement pour lire l'étiquette ; Bumpy ne la conserve pas.",src3:"Version de test : le classement peut se tromper. Utilisez « Signaler une erreur » sous chaque résultat.",
+src2:"Aucun compte, aucune donnée personnelle. L'historique reste sur ce téléphone. Sur le site, une mesure d'audience anonyme et sans cookie (GoatCounter) compte les visites et les verdicts, sans jamais le nom des produits. Quand vous prenez une photo, l'image du produit peut être envoyée à Claude uniquement pour lire l'étiquette ; Bumpy ne la conserve pas. Les codes-barres scannés sont vérifiés auprès de RappelConso, le site officiel des rappels de produits.",src3:"Version de test : le classement peut se tromper. Utilisez « Signaler une erreur » sous chaque résultat.",
 v_bad:"À éviter",v_warn:"Avec précaution",v_ok:"Compatible a priori",v_unk:"Information insuffisante",
 sub_bad:"Mieux vaut ne pas en consommer pendant la grossesse.",sub_warn:"Possible, sous conditions : lisez pourquoi.",sub_ok:"Aucun risque identifié dans les recommandations officielles.",sub_unk:"Nous n'avons pas pu vérifier. Dans le doute, abstenez-vous ou demandez à votre sage-femme.",
 also:"Vous pensiez peut-être aussi à :",analysing:"Analyse en cours…",nameAnalysis:"Analyse du nom du produit",notInList:"Cet aliment n'est pas encore dans notre liste. Essayez un mot plus simple ou prenez l'étiquette en photo.",readingCode:"Lecture du code-barres…",labelUnavailable:"La lecture de l'étiquette n'est pas disponible ici. Utilisez le scan en direct ou tapez le nom du produit.",readingLabel:"Lecture de l'étiquette…",fromPhoto:"Lu sur la photo",barcode:"Code-barres",rate:"Trop de demandes d'un coup. Réessayez dans une minute.",cantRead:"Impossible de lire l'étiquette. Reprenez la photo de plus près, bien éclairée, ou tapez le nom du produit.",searching:"Recherche du produit…",off:"données Open Food Facts",thin:"Ce produit est peu renseigné dans Open Food Facts : vérifiez l'étiquette.",offNo:"Produit introuvable ou recherche indisponible ici. Prenez l'étiquette en photo ou tapez le nom du produit.",read:"Lu :",verify:"Vérifiez toujours l'étiquette : la lecture automatique peut se tromper.",camErr:"La caméra n'est pas accessible. Autorisez-la dans les réglages du navigateur, ou utilisez « Photographier le produit ».",
-report:"Signaler une erreur",rWrong:"Le verdict me semble faux",rProduct:"Le produit est mal reconnu",rMissing:"Il manque une information",rOther:"Autre",rComment:"Qu'est-ce qui ne va pas ? (facultatif)",rSend:"Envoyer le signalement",rCopy:"Copier le texte",rCopied:"Copié",rPublic:"Le signalement s'ouvre sur GitHub (compte gratuit nécessaire) et sera public. N'écrivez aucune information personnelle ou médicale.",cooked:"Ce produit est fait pour être cuit : cuisez-le bien à cœur.",chips:["Camembert","Comté","Saumon fumé","Sushi","Jambon cru","Café","Thon","Œufs"],langName:"français",countryL:"Pays",langL:"Langue",nc:"Pas de consigne spécifique dans les recommandations de ce pays ; nous affichons par prudence l'avis français :"},
+report:"Signaler une erreur",rWrong:"Le verdict me semble faux",rProduct:"Le produit est mal reconnu",rMissing:"Il manque une information",rOther:"Autre",rComment:"Qu'est-ce qui ne va pas ? (facultatif)",rSend:"Envoyer le signalement",rCopy:"Copier le texte",rCopied:"Copié",rPublic:"Le signalement s'ouvre sur GitHub (compte gratuit nécessaire) et sera public. N'écrivez aucune information personnelle ou médicale.",cooked:"Ce produit est fait pour être cuit : cuisez-le bien à cœur.",chips:["Camembert","Comté","Saumon fumé","Sushi","Jambon cru","Café","Thon","Œufs"],langName:"français",countryL:"Pays",toxoL:"Immunisée contre la toxoplasmose ?",toxoU:"Je ne sais pas",toxoY:"Oui",toxoN:"Non",immune:"Vous avez indiqué être immunisée contre la toxoplasmose : ce risque ne vous concerne pas, mais les autres précautions restent valables.",toxoUnk:"Vous ne savez pas si vous êtes immunisée ? Votre prise de sang du début de grossesse l'indique : demandez à votre sage-femme.",share:"Partager",shareCopied:"Copié, vous pouvez le coller",shareFoot:"Information générale, pas un avis médical.",recallT:"Rappel produit en cours",recallSrc:"Rappel officiel publié en France (RappelConso)",recallSee:"Voir la fiche officielle",recallDo:"Que faire :",recallLots:"Lots concernés :",recallHist:"Un produit que vous avez vérifié fait l'objet d'un rappel :",langL:"Langue",nc:"Pas de consigne spécifique dans les recommandations de ce pays ; nous affichons par prudence l'avis français :"},
 en:{tag:"Test version",h1:"Can I eat this while pregnant?",shootT:"Take a photo of the product",shootS:"The barcode, the cheese label or the ingredient list",live:"Scan the barcode live",camHint:"Place the barcode inside the frame",close:"Close",or:"or",ph:"E.g. camembert, smoked salmon, coffee",check:"Check",histT:"My recent checks",histEmpty:"Nothing yet. Your checks stay on this phone.",noticeB:"This is not medical advice.",notice:"Bumpy gives general information based on the official recommendations of the country you choose. It does not replace your midwife or doctor, who know your situation (for example whether you are immune to toxoplasmosis). If in doubt, don't eat it and ask them.",srcT:"Sources and privacy",
 src1:"Rules follow the official recommendations of the country you choose:",
-src2:"No account, no personal data. Your history stays on this phone. On the website, anonymous cookie-free analytics (GoatCounter) count visits and verdicts, never product names. When you take a photo, the product image may be sent to Claude only to read the label; Bumpy does not keep it.",src3:"Test version: results can be wrong. Use “Report an error” under each result.",
+src2:"No account, no personal data. Your history stays on this phone. On the website, anonymous cookie-free analytics (GoatCounter) count visits and verdicts, never product names. When you take a photo, the product image may be sent to Claude only to read the label; Bumpy does not keep it. Scanned barcodes are checked against RappelConso, the official French product recall site.",src3:"Test version: results can be wrong. Use “Report an error” under each result.",
 v_bad:"Avoid",v_warn:"With caution",v_ok:"Should be fine",v_unk:"Not enough information",
 sub_bad:"Better not to eat it during pregnancy.",sub_warn:"Possible, with conditions: read why.",sub_ok:"No risk found in the official recommendations.",sub_unk:"We could not check. If in doubt, don't eat it or ask your midwife.",
 also:"You may also mean:",analysing:"Analysing…",nameAnalysis:"Analysis of the product name",notInList:"This food is not in our list yet. Try a simpler word or take a photo of the label.",readingCode:"Reading the barcode…",labelUnavailable:"Label reading is not available here. Use the live scan or type the product name.",readingLabel:"Reading the label…",fromPhoto:"Read from the photo",barcode:"Barcode",rate:"Too many requests at once. Try again in a minute.",cantRead:"Could not read the label. Take the photo closer, in good light, or type the product name.",searching:"Looking up the product…",off:"Open Food Facts data",thin:"This product has little data in Open Food Facts: check the label.",offNo:"Product not found or lookup unavailable here. Take a photo of the label or type the product name.",read:"Read:",verify:"Always check the label: automatic reading can be wrong.",camErr:"The camera is not available. Allow it in your browser settings, or use “Take a photo of the product”.",
-report:"Report an error",rWrong:"The verdict seems wrong",rProduct:"The product was not recognised correctly",rMissing:"Some information is missing",rOther:"Other",rComment:"What is wrong? (optional)",rSend:"Send the report",rCopy:"Copy the text",rCopied:"Copied",rPublic:"The report opens on GitHub (free account needed) and will be public. Do not write any personal or medical information.",cooked:"This product is meant to be cooked: cook it thoroughly.",chips:["Camembert","Comté","Smoked salmon","Sushi","Cured ham","Coffee","Tuna","Eggs"],langName:"English",countryL:"Country",langL:"Language",nc:"No specific advice in this country's guidance; to be safe we show the French advice:"},
+report:"Report an error",rWrong:"The verdict seems wrong",rProduct:"The product was not recognised correctly",rMissing:"Some information is missing",rOther:"Other",rComment:"What is wrong? (optional)",rSend:"Send the report",rCopy:"Copy the text",rCopied:"Copied",rPublic:"The report opens on GitHub (free account needed) and will be public. Do not write any personal or medical information.",cooked:"This product is meant to be cooked: cook it thoroughly.",chips:["Camembert","Comté","Smoked salmon","Sushi","Cured ham","Coffee","Tuna","Eggs"],langName:"English",countryL:"Country",toxoL:"Immune to toxoplasmosis?",toxoU:"I don't know",toxoY:"Yes",toxoN:"No",immune:"You said you are immune to toxoplasmosis: this risk does not apply to you, but the other precautions still do.",toxoUnk:"Not sure if you are immune? Your early pregnancy blood test shows it: ask your midwife.",share:"Share",shareCopied:"Copied, you can paste it",shareFoot:"General information, not medical advice.",recallT:"Product recall in progress",recallSrc:"Official recall published in France (RappelConso)",recallSee:"See the official notice",recallDo:"What to do:",recallLots:"Batches concerned:",recallHist:"A product you checked has been recalled:",langL:"Language",nc:"No specific advice in this country's guidance; to be safe we show the French advice:"},
 };
 const CHIP_IDX=[0,1,6,7,14,27,12,22];
 
@@ -251,11 +256,11 @@ en:{alc:["Contains alcohol","There is no safe amount of alcohol during pregnancy
 
 // ---------- Allemand ----------
 UI.de={tag:"Testversion",h1:"Darf ich das in der Schwangerschaft essen?",shootT:"Produkt fotografieren",shootS:"Den Barcode, das Käseetikett oder die Zutatenliste",live:"Barcode live scannen",camHint:"Halten Sie den Barcode in den Rahmen",close:"Schließen",or:"oder",ph:"z. B. Camembert, Räucherlachs, Kaffee",check:"Prüfen",histT:"Meine letzten Prüfungen",histEmpty:"Noch nichts. Ihre Prüfungen bleiben auf diesem Handy.",noticeB:"Dies ist keine medizinische Beratung.",notice:"Bumpy gibt allgemeine Informationen auf Grundlage der offiziellen Empfehlungen des gewählten Landes. Sie ersetzen nicht Ihre Hebamme oder Ihre Ärztin, die Ihre Situation kennen (zum Beispiel, ob Sie gegen Toxoplasmose immun sind). Im Zweifel lieber verzichten und nachfragen.",srcT:"Quellen und Datenschutz",src1:"Die Regeln folgen den offiziellen Empfehlungen des gewählten Landes:",
-src2:"Kein Konto, keine persönlichen Daten. Der Verlauf bleibt auf diesem Handy. Auf der Website zählt eine anonyme Reichweitenmessung ohne Cookies (GoatCounter) Besuche und Ergebnisse, nie Produktnamen. Wenn Sie ein Foto machen, kann das Produktbild nur zum Lesen des Etiketts an Claude gesendet werden; Bumpy speichert es nicht.",src3:"Testversion: Ergebnisse können falsch sein. Nutzen Sie „Fehler melden“ unter jedem Ergebnis.",
+src2:"Kein Konto, keine persönlichen Daten. Der Verlauf bleibt auf diesem Handy. Auf der Website zählt eine anonyme Reichweitenmessung ohne Cookies (GoatCounter) Besuche und Ergebnisse, nie Produktnamen. Wenn Sie ein Foto machen, kann das Produktbild nur zum Lesen des Etiketts an Claude gesendet werden; Bumpy speichert es nicht. Gescannte Barcodes werden mit RappelConso abgeglichen, der offiziellen französischen Rückrufseite.",src3:"Testversion: Ergebnisse können falsch sein. Nutzen Sie „Fehler melden“ unter jedem Ergebnis.",
 v_bad:"Meiden",v_warn:"Mit Vorsicht",v_ok:"Grundsätzlich unbedenklich",v_unk:"Zu wenig Informationen",
 sub_bad:"In der Schwangerschaft besser nicht essen.",sub_warn:"Möglich, unter Bedingungen: lesen Sie warum.",sub_ok:"Kein Risiko in den offiziellen Empfehlungen gefunden.",sub_unk:"Wir konnten es nicht prüfen. Im Zweifel verzichten oder Ihre Hebamme fragen.",
 also:"Meinten Sie vielleicht auch:",analysing:"Wird analysiert…",nameAnalysis:"Analyse des Produktnamens",notInList:"Dieses Lebensmittel ist noch nicht in unserer Liste. Versuchen Sie ein einfacheres Wort oder fotografieren Sie das Etikett.",readingCode:"Barcode wird gelesen…",labelUnavailable:"Das Lesen von Etiketten ist hier nicht verfügbar. Nutzen Sie den Live-Scan oder geben Sie den Produktnamen ein.",readingLabel:"Etikett wird gelesen…",fromPhoto:"Vom Foto gelesen",barcode:"Barcode",rate:"Zu viele Anfragen auf einmal. Versuchen Sie es in einer Minute erneut.",cantRead:"Das Etikett konnte nicht gelesen werden. Fotografieren Sie näher und bei gutem Licht oder geben Sie den Produktnamen ein.",searching:"Produkt wird gesucht…",off:"Daten von Open Food Facts",thin:"Zu diesem Produkt gibt es wenige Daten in Open Food Facts: Prüfen Sie das Etikett.",offNo:"Produkt nicht gefunden oder Suche hier nicht verfügbar. Fotografieren Sie das Etikett oder geben Sie den Produktnamen ein.",read:"Gelesen:",verify:"Prüfen Sie immer das Etikett: Die automatische Erkennung kann sich irren.",camErr:"Die Kamera ist nicht verfügbar. Erlauben Sie sie in den Browser-Einstellungen oder nutzen Sie „Produkt fotografieren“.",
-report:"Fehler melden",rWrong:"Das Ergebnis scheint falsch",rProduct:"Das Produkt wurde falsch erkannt",rMissing:"Es fehlt eine Information",rOther:"Sonstiges",rComment:"Was stimmt nicht? (optional)",rSend:"Meldung senden",rCopy:"Text kopieren",rCopied:"Kopiert",rPublic:"Die Meldung öffnet sich auf GitHub (kostenloses Konto nötig) und ist öffentlich. Schreiben Sie keine persönlichen oder medizinischen Angaben.",cooked:"Dieses Produkt ist zum Garen gedacht: gut durchgaren.",chips:["Camembert","Comté","Räucherlachs","Sushi","Rohschinken","Kaffee","Thunfisch","Eier"],langName:"Deutsch",countryL:"Land",langL:"Sprache",nc:"Keine spezifische Empfehlung in den Leitlinien dieses Landes; sicherheitshalber zeigen wir die französische Empfehlung:"};
+report:"Fehler melden",rWrong:"Das Ergebnis scheint falsch",rProduct:"Das Produkt wurde falsch erkannt",rMissing:"Es fehlt eine Information",rOther:"Sonstiges",rComment:"Was stimmt nicht? (optional)",rSend:"Meldung senden",rCopy:"Text kopieren",rCopied:"Kopiert",rPublic:"Die Meldung öffnet sich auf GitHub (kostenloses Konto nötig) und ist öffentlich. Schreiben Sie keine persönlichen oder medizinischen Angaben.",cooked:"Dieses Produkt ist zum Garen gedacht: gut durchgaren.",chips:["Camembert","Comté","Räucherlachs","Sushi","Rohschinken","Kaffee","Thunfisch","Eier"],langName:"Deutsch",countryL:"Land",toxoL:"Immun gegen Toxoplasmose?",toxoU:"Weiß ich nicht",toxoY:"Ja",toxoN:"Nein",immune:"Sie haben angegeben, gegen Toxoplasmose immun zu sein: Dieses Risiko betrifft Sie nicht, die anderen Vorsichtsmaßnahmen gelten aber weiter.",toxoUnk:"Sie wissen nicht, ob Sie immun sind? Ihre Blutuntersuchung zu Beginn der Schwangerschaft zeigt es: Fragen Sie Ihre Hebamme.",share:"Teilen",shareCopied:"Kopiert, Sie können es einfügen",shareFoot:"Allgemeine Information, keine medizinische Beratung.",recallT:"Laufender Produktrückruf",recallSrc:"Offizieller Rückruf in Frankreich (RappelConso)",recallSee:"Offizielle Meldung ansehen",recallDo:"Was tun:",recallLots:"Betroffene Chargen:",recallHist:"Ein von Ihnen geprüftes Produkt wurde zurückgerufen:",langL:"Sprache",nc:"Keine spezifische Empfehlung in den Leitlinien dieses Landes; sicherheitshalber zeigen wir die französische Empfehlung:"};
 SRC.de={listeria:"Listeriose-Risiko",toxo:"Toxoplasmose-Risiko, wenn Sie nicht immun sind",salmo:"Salmonellen-Risiko",alcool:"Kein Alkohol in der Schwangerschaft",cafeine:"Koffein: höchstens etwa 200 mg pro Tag",mercure:"Quecksilber in Fisch",vitA:"Zu viel Vitamin A",reglisse:"Glycyrrhizin in Lakritz",soja:"Phytoöstrogene aus Soja",plomb:"Bleimunition in Wildfleisch",pcb:"PCB in Süßwasserfischen",iode:"Zu viel Jod aus Algen",phyto:"Zugesetzte Pflanzensterine",plantes:"Pflanzen und Nahrungsergänzung",ecoli:"E.-coli-Risiko"};
 COUNTRIES.fr.de="Frankreich";COUNTRIES.uk.de="Vereinigtes Königreich";COUNTRIES.de.de="Deutschland";
 FT.de=[["Rohmilchkäse (Camembert, Brie, Roquefort, Reblochon…)","Rohmilchkäse kann Listerien enthalten. Prüfen Sie das Etikett: Aus pasteurisierter Milch ist er möglich (ohne Rinde)."],["Hartkäse (Comté, Emmentaler, Beaufort, Gruyère, Parmesan)","Auch aus Rohmilch erlaubt, wenn die Rinde entfernt wird."],["Käse aus pasteurisierter Milch","Pasteurisierte Milch senkt das Listerien-Risiko. Entfernen Sie die Rinde bei Weißschimmelkäse."],["Geriebener Käse aus der Tüte","Besser gegart (Gratin, Pizza): Erhitzen tötet Listerien ab."],["Rohmilch (Getränk)","Nicht abgekochte Rohmilch kann Listerien und andere Bakterien übertragen."],["H-Milch oder pasteurisierte Milch, Joghurt","Pasteurisierte Milchprodukte: kein besonderes Risiko."],["Räucherlachs, geräucherte Forelle","Geräucherter Fisch kann Listerien enthalten. Durchgegart möglich."],["Sushi, Sashimi, roher oder marinierter Fisch","Roher oder marinierter Fisch: Risiko von Listerien und Parasiten."],["Taramas, Fischrogen","Rohe oder wenig verarbeitete Meeresprodukte: Listerien-Risiko."],["Austern und rohe Muscheln","Rohe Muscheln: Risiko von Listerien und Viren."],["Geschälte gekochte Garnelen, Surimi","So nicht essen oder nochmals gut durcherhitzen."],["Schwertfisch, Marlin, Hai, Neunauge","Raubfische mit sehr viel Quecksilber: meiden."],["Thunfisch, Wolfsbarsch, Dorade, Seeteufel, Hecht, Rochen, Heilbutt","Wegen Quecksilber auf 150 g pro Woche begrenzen und immer gut garen."],["Gegarter Fisch (Lachs, Kabeljau, Sardine, Makrele…)","Gut gegart wird Fisch empfohlen: 2-mal pro Woche, davon einmal fetter Fisch."],["Rohschinken, Salami, Chorizo, Trockenfleisch","Rohe Wurstwaren: Risiko von Toxoplasmose und Listerien. Gegart möglich (gut gebackene Pizza)."],["Rillettes, Pastete, Stopfleber, Sülze","Wurstwaren mit Listerien-Risiko."],["Kochschinken, Hähnchenbrust in Scheiben","Möglich: lieber vakuumverpackt und nach dem Öffnen schnell verzehren."],["Rohes oder rosa Fleisch (Tatar, Carpaccio, blutiges Steak)","Fleisch muss durchgegart sein: Toxoplasmose-Risiko."],["Hackfleisch, Burger","Nur gut durchgegart (innen nicht mehr rosa): Risiko von E. coli und Toxoplasmose."],["Gut durchgegartes Fleisch","Durchgegart: kein besonderes Risiko."],["Leber (Kalb, Geflügel…), Lebertran","Sehr viel Vitamin A: stark einschränken."],["Rohes oder weiches Ei (selbstgemachte Mayonnaise, Mousse au Chocolat, Tiramisu)","Salmonellen-Risiko: Eier garen, bis das Eigelb fest ist."],["Eier","Ja, wenn sie gut gegart sind, mit festem Eigelb und Eiweiß. Roh oder flüssig: Salmonellen-Risiko."],["Industrielle Mayonnaise","Mit pasteurisierten Eiern hergestellt: kein besonderes Risiko."],["Hartgekochtes Ei, durchgegartes Omelett","Gut gegartes Ei: kein Risiko."],["Alkohol (Wein, Bier, Cidre, Spirituosen)","Es gibt keine unbedenkliche Alkoholmenge für das Baby."],["„Alkoholfreies“ Bier oder Wein","Kann bis zu 1,2 % Alkohol enthalten. Achten Sie auf die Angabe 0,0 %."],["Kaffee","In Maßen möglich: höchstens 2 bis 3 Tassen pro Tag."],["Tee, Mate","Enthält Koffein: in Maßen, nicht zu den Mahlzeiten (Eisen)."],["Energydrink","Zu viel Koffein und Stimulanzien: meiden."],["Cola","Enthält Koffein und viel Zucker: nur gelegentlich."],["Lakritz","Lakritz kann den Blutdruck erhöhen: größere Mengen meiden."],["Soja (Tofu, Sojadrink, Sojadesserts)","Auf 1 Sojaprodukt pro Tag begrenzen."],["Rohe Sprossen (Alfalfa, Sojasprossen)","Roh können sie Listerien und E. coli enthalten. Gegart möglich."],["Rohkost, Salat, Obst","Ja, gründlich gewaschen (Toxoplasmose). Fertige gemischte Salate meiden."],["Gegartes Gemüse, Stärkebeilagen, Brot","Kein besonderes Risiko."],["Rohrahm, Rohmilchbutter","Aus Rohmilch: Listerien-Risiko. In einem heißen Gericht gegart möglich."],["Käserinde (Weißschimmel- oder Rotschmierrinde)","Entfernen Sie immer die Käserinde, auch bei pasteurisiertem Käse."],["Wild (Wildschwein, Reh, Hirsch)","Kann Blei aus Munition enthalten: in der Schwangerschaft meiden."],["Fette Süßwasserfische (Aal, Karpfen, Barbe, Brasse, Wels)","Stark mit PCB belastet: höchstens einmal alle zwei Monate."],["Algen (Nori, Wakame, Kombu), Algenpräparate","Sehr jodreich: in Maßen, keine Nahrungsergänzung mit Algen."],["Cholesterinsenkende Margarine und Joghurts (Pflanzensterine)","Mit Pflanzensterinen angereicherte Produkte werden Schwangeren nicht empfohlen."],["Kräutertees, Heilpflanzen, Nahrungsergänzungsmittel","Manche Pflanzen sind in der Schwangerschaft nicht empfohlen: vorher Hebamme oder Apotheke fragen."],["Gemischte Salate, Sandwiches, Feinkost","Möglichst frisch, gekühlt und am selben Tag verzehren (Listerien)."],["Schokolade","In vernünftigen Mengen möglich (enthält etwas Koffein)."]];
@@ -270,6 +275,7 @@ let lang="fr";
 try{ lang=localStorage.getItem("bumpy-lang")||""; }catch(e){}
 if(!UI[lang]) lang=((navigator.language||"fr").slice(0,2).toLowerCase()); if(!UI[lang]) lang="fr";
 const t=k=>UI[lang][k]??UI.fr[k];
+let toxo="unk"; try{ toxo=localStorage.getItem("bumpy-toxo")||"unk"; }catch(e){}
 let country="fr";
 try{ country=localStorage.getItem("bumpy-country")||""; }catch(e){}
 if(!COUNTRIES[country]){ const nl=(navigator.language||"").toLowerCase(); country=/-gb$/.test(nl)||nl==="en"?"uk":nl.startsWith("de")?"de":"fr"; }
@@ -282,9 +288,12 @@ function applyLang(){
   $("shoot").setAttribute("aria-label",t("shootT"));
   $("country").innerHTML=Object.keys(COUNTRIES).map(c=>`<option value="${c}">${COUNTRIES[c][lang]}</option>`).join(""); $("country").value=country;
   $("srcList").innerHTML=COUNTRY_SRC[country];
+  $("toxo").innerHTML=[["unk","toxoU"],["yes","toxoY"],["no","toxoN"]].map(([v,k])=>`<option value="${v}">${esc(t(k))}</option>`).join(""); $("toxo").value=toxo;
+  drawRecallHist();
   $("chips").innerHTML=CHIP_IDX.map((fi,i)=>`<button class="chip" type="button" data-food="${fi}">${esc(t("chips")[i])}</button>`).join("");
   drawHist(); if(last) redraw();
 }
+$("toxo").addEventListener("change",e=>{ toxo=e.target.value; try{localStorage.setItem("bumpy-toxo",toxo)}catch(x){} if(last) redraw(); });
 $("country").addEventListener("change",e=>{ country=e.target.value; try{localStorage.setItem("bumpy-country",country)}catch(x){} applyLang(); });
 $("lang").addEventListener("change",e=>{ lang=e.target.value; try{localStorage.setItem("bumpy-lang",lang)}catch(x){} applyLang(); });
 
@@ -294,7 +303,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 // ---------- Règles à partir des faits (Claude ou Open Food Facts) ----------
 function rulesFromFacts(f){
   const out=[], ov=OV[country].r;
-  const add=(lvl,id,s)=>{ const o={lvl,id,s}, v=ov[id]; if(v==="nc") o.nc=true; else if(v){ o.lvl=v[0]; o.txt=v[1]; } out.push(o); };
+  const add=(lvl,id,s)=>{ const o={lvl,id,s}, v=ov[id]; if(v==="nc") o.nc=true; else if(v){ o.lvl=v[0]; o.txt=v[1]; } immunize(o); out.push(o); };
   if(f.alcool && !f.zero_alcool) add("bad","alc","alcool");
   if(f.alcool && f.zero_alcool) add("warn","alc0","alcool");
   if(country==="uk"){ if(f.fromage_mou) add("bad","softmould","listeria"); else if(f.lait_cru && !f.pate_pressee_cuite && !f.fromage_dur) add("bad","raw","listeria"); }
@@ -322,11 +331,15 @@ function rulesFromFacts(f){
   if(f.a_consommer_cuit) out.forEach(o=>{ if((o.s==="listeria"||o.s==="toxo") && o.lvl==="bad"){ o.lvl="warn"; o.cooked=true; } });
   return out;
 }
+// Immunité toxoplasmose : un risque uniquement « toxo » baisse d'un cran (à éviter -> précaution -> compatible)
+function immunize(o){ if(o.s!=="toxo") return o; if(toxo==="yes"){ o.lvl=o.lvl==="bad"?"warn":"ok"; o.immune=true; } else if(toxo==="unk") o.toxoUnk=true; return o; }
+const extra=o=>(o.immune?" "+t("immune"):"")+(o.toxoUnk?" "+t("toxoUnk"):"");
 const srcLine=(k,nc)=>SRC[lang][k]+" ("+(k==="phyto"?"EFSA, EU":nc?"ANSES, France":COUNTRIES[country].auth)+")";
-const findingText=o=>{ const r=(RT[lang]||RT.fr)[o.id]; let why=o.txt?(o.txt[lang]||o.txt.en):r[1]; if(o.nc) why=t("nc")+" "+why; return {lvl:o.lvl,t:r[0],r:why+(o.cooked?" "+t("cooked"):""),s:srcLine(o.s,o.nc)}; };
+const findingText=o=>{ const r=(RT[lang]||RT.fr)[o.id]; let why=o.txt?(o.txt[lang]||o.txt.en):r[1]; if(o.nc) why=t("nc")+" "+why; return {lvl:o.lvl,t:r[0],r:why+(o.cooked?" "+t("cooked"):"")+extra(o),s:srcLine(o.s,o.nc)}; };
 function foodView(i){ const f=FOODS[i], tx=FT[lang][i], v=OV[country].f[i]; let lvl=f[1], why=tx[1], nc=false;
   if(v==="nc"){ nc=true; why=t("nc")+" "+why; } else if(v){ lvl=v[0]; why=(v[1][lang]||v[1].en); }
-  return {lvl,t:tx[0],r:why,s:srcLine(f[2],nc)}; }
+  const o=immunize({lvl,s:f[2]});
+  return {lvl:o.lvl,t:tx[0],r:why+extra(o),s:srcLine(f[2],nc)}; }
 
 // Détection par mots-clés (données Open Food Facts)
 function factsFromText(txt){
@@ -387,21 +400,23 @@ function redraw(){
   if(d.kind==="food"){ const fv=foodView(d.i); name=fv.t; findings=[fv]; level=fv.lvl;
     if(d.alts&&d.alts.length) alts=`<p class="ask">${esc(t("also"))}</p><div class="chips">${d.alts.map(i=>`<button class="chip" type="button" data-food="${i}">${esc(FT[lang][i][0].split(" (")[0])}</button>`).join("")}</div>`; }
   else { const raw=d.facts?rulesFromFacts(d.facts):[]; findings=raw.map(findingText); level=raw.length?worst(raw):(d.facts&&d.sure?"ok":"unk"); }
+  if(d.recall) level="bad"; // produit rappelé : ne pas consommer, quel que soit le reste
   const tr=x=>Array.isArray(x)?x.map(p=>p.k?t(p.k):p.v).join(" "):x;
   const metaS=tr(meta), noteS=tr(note);
-  res.innerHTML=`<div class="card">${d.img?`<img class="preview" src="${d.img}" alt="">`:""}
+  res.innerHTML=`<div class="card">${d.img?`<img class="preview" src="${d.img}" alt="">`:""}${d.recall?recallHTML(d.recall):""}
     <div class="verdict ${SYM[level][0]}"><div class="dot" aria-hidden="true">${SYM[level][1]}</div><div><h2>${esc(t("v_"+level))}</h2><p>${esc(t("sub_"+level))}</p></div></div>
     ${name?`<p class="prod">${esc(name)}</p>`:""}${metaS?`<p class="meta">${esc(metaS)}</p>`:""}
     ${findings.length?`<ul class="why">${findings.map(f=>`<li><span class="lvl ${f.lvl}">${esc(t("v_"+f.lvl))}</span><b>${esc(f.t)}</b>${esc(f.r)}<br><small>${esc(f.s||"")}</small></li>`).join("")}</ul>`:""}
     ${noteS?`<p class="ask">${esc(noteS)}</p>`:""}${alts}
-    <div class="report"><button type="button" id="repBtn">${esc(t("report"))}</button><div id="repForm"></div></div></div>`;
+    <div class="report"><div class="acts"><button type="button" id="shareBtn">${esc(t("share"))}</button><button type="button" id="repBtn">${esc(t("report"))}</button></div><div id="repForm"></div></div></div>`;
   return {name,level};
 }
 function render(d){
   last=d; const {name,level}=redraw();
   if(d.kind==="food"||d.facts) track(`verdict/${country}/${level}/${d.kind==="food"?"liste":d.src==="Open Food Facts"?"code-barres":"photo-ou-texte"}`,"Verdict");
   res.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
-  if(name) saveHist(name,level);
+  if(name) saveHist(name,level,d.code);
+  if(d.code&&!d.recall) checkRecall([d.code]).then(list=>{ if(list[0]&&last===d){ d.recall=list[0]; redraw(); track("rappel/affiche","Rappel affiché"); } });
 }
 function loading(k,img,extra){ last=null; res.innerHTML=`<div class="card">${img?`<img class="preview" src="${img}" alt="">`:""}<div class="loading"><div class="spin"></div><span>${esc(t(k)+(extra?" "+extra:""))}</span></div></div>`; }
 
@@ -413,6 +428,7 @@ function reportText(reason,comment){
 }
 res.addEventListener("click",e=>{
   const fb=e.target.closest("[data-food]"); if(fb){ showFood(+fb.dataset.food); return; }
+  if(e.target.id==="shareBtn"){ shareVerdict(e.target); return; }
   if(e.target.id==="repSend") track("signalement/envoye","Signalement envoyé");
   if(e.target.id==="repBtn"){
     const box=$("repForm"); if(box.innerHTML){ box.innerHTML=""; return; }
@@ -431,8 +447,39 @@ res.addEventListener("click",e=>{
 // ---------- Historique (sur le téléphone uniquement) ----------
 const HK="bumpy-hist";
 function getHist(){ try{return JSON.parse(localStorage.getItem(HK))||[]}catch(e){return []} }
-function saveHist(name,level){ try{ const h=getHist().filter(x=>x.n!==name); h.unshift({n:name,l:level}); localStorage.setItem(HK,JSON.stringify(h.slice(0,8))); }catch(e){} drawHist(); }
+function saveHist(name,level,code){ try{ const h=getHist().filter(x=>x.n!==name); h.unshift(code?{n:name,l:level,c:code}:{n:name,l:level}); localStorage.setItem(HK,JSON.stringify(h.slice(0,8))); }catch(e){} drawHist(); }
 function drawHist(){ const h=getHist(); $("hist").innerHTML=h.length?h.map(x=>`<li><span>${esc(x.n)}</span><span class="lvl ${esc(x.l)}">${esc(SYM[x.l]?t("v_"+x.l):"")}</span></li>`).join(""):`<li class="empty">${esc(t("histEmpty"))}</li>`; }
+
+// ---------- Partager un verdict ----------
+async function shareVerdict(btn){
+  const name=res.querySelector(".prod")?.textContent||"", verdict=res.querySelector(".verdict h2")?.textContent||"";
+  const why=[...res.querySelectorAll(".why li")].map(li=>"- "+li.querySelector("b").textContent).join("\n");
+  const url=hosted?location.origin+location.pathname:"https://auriane-lgrd.github.io/bumpy/";
+  const text=`Bumpy · ${name}\n${verdict} (${COUNTRIES[country][lang]})\n${why}\n${t("shareFoot")}`;
+  track("partage","Verdict partagé");
+  try{ if(navigator.share){ await navigator.share({title:"Bumpy",text,url}); return; } }catch(e){ if(e&&e.name==="AbortError") return; }
+  try{ await navigator.clipboard.writeText(text+"\n"+url); btn.textContent=t("shareCopied"); }catch(e){}
+}
+
+// ---------- Rappels produits (RappelConso, données publiques) ----------
+const RC="https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records";
+async function checkRecall(codes){
+  codes=codes.filter(c=>/^\d{8,14}$/.test(c)); if(!codes.length) return [];
+  try{
+    const ctl=new AbortController(); const tm=setTimeout(()=>ctl.abort(),6000);
+    const where=codes.map(c=>`identification_produits like "${c}*"`).join(" or ");
+    const j=await fetch(`${RC}?limit=20&order_by=date_publication%20desc&where=${encodeURIComponent(where)}`,{signal:ctl.signal}).then(r=>r.json()); clearTimeout(tm);
+    const today=new Date().toISOString().slice(0,10);
+    return (j.results||[]).filter(x=>!x.date_de_fin_de_la_procedure_de_rappel||String(x.date_de_fin_de_la_procedure_de_rappel).slice(0,10)>=today)
+      .map(x=>{ const ids=[].concat(x.identification_produits||[]).map(String); const code=codes.find(c=>ids.some(i=>i.startsWith(c)))||"";
+        const lots=ids.filter(i=>i.startsWith(code)).map(i=>i.split("$").slice(1,3).filter(v=>v&&v!=="non concerné").join(", ")).filter(Boolean);
+        return {code,name:[x.libelle,x.marque_produit].filter(Boolean).join(" · "),why:x.motif_rappel||"",todo:String(x.conduites_a_tenir_par_le_consommateur||"").split("|").filter(Boolean),lots,link:/^https:\/\//.test(x.lien_vers_la_fiche_rappel||"")?x.lien_vers_la_fiche_rappel:"",date:String(x.date_publication||"").slice(0,10)}; });
+  }catch(e){ return []; }
+}
+function recallHTML(r){ return `<div class="recall" role="alert"><b>${esc(t("recallT"))}</b><p>${esc(r.name)}${r.date?" · "+esc(r.date):""}</p>${r.why?`<p>${esc(r.why)}</p>`:""}${r.lots.length?`<p>${esc(t("recallLots"))} ${esc(r.lots.slice(0,3).join(" ; "))}</p>`:""}${r.todo.length?`<p>${esc(t("recallDo"))} ${esc(r.todo.join(", "))}</p>`:""}<p>${r.link?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(t("recallSee"))}</a><br>`:""}<small>${esc(t("recallSrc"))}</small></p></div>`; }
+let histRecalls=[];
+function drawRecallHist(){ $("recallHist").innerHTML=histRecalls.length?`<p class="ask">${esc(t("recallHist"))}</p>`+histRecalls.map(recallHTML).join(""):""; }
+async function scanHistRecalls(){ const codes=getHist().map(x=>x.c).filter(Boolean); if(!codes.length) return; histRecalls=await checkRecall(codes); drawRecallHist(); if(histRecalls.length) track("rappel/historique","Rappel sur un produit déjà vérifié"); }
 
 // ---------- Recherche texte ----------
 function showFood(i,alts){ render({kind:"food",i,alts,src:"liste Bumpy"}); }
@@ -558,6 +605,7 @@ $("liveBtn").addEventListener("click",async()=>{
 });
 
 applyLang();
+scanHistRecalls();
 }
 </script>
 </body>
