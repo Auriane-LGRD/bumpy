@@ -74,7 +74,8 @@ a{color:var(--plum)}
 #cam .frame{position:absolute;left:10%;right:10%;top:38%;height:22%;border:3px solid #fff;border-radius:16px;box-shadow:0 0 0 100vmax rgba(0,0,0,.35);pointer-events:none}
 #cam.hide{display:none}
 .logo{display:flex;align-items:center;gap:10px}.logo svg{width:36px;height:36px}
-.prefs{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 14px}.prefs label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
+.prefs{display:grid;gap:12px;margin:0 0 18px;padding:14px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}.pref>span{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{font:inherit;font-size:15px;min-height:42px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--plum);border-color:var(--plum);color:var(--bg);font-weight:600}.seg button:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
 select{font:inherit;font-size:15px;min-height:40px;padding:4px 8px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .report{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .acts{display:flex;flex-wrap:wrap;gap:4px 20px}
@@ -92,7 +93,7 @@ select{font:inherit;font-size:15px;min-height:40px;padding:4px 8px;border-radius
 <body>
 <main>
   <header><div class="logo"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#7b2d8e"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="url(#lg)"/><path d="M138 268 L214 344 C318 344 384 262 372 150" fill="none" stroke="#fff" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/></svg>Bumpy</div><span class="tag" data-i="tag"></span></header>
-  <div class="prefs"><label><span data-i="countryL"></span><select id="country"></select></label><label><span data-i="langL"></span><select id="lang"><option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option></select></label><label><span data-i="toxoL"></span><select id="toxo"></select></label></div>
+  <div class="prefs"><div class="pref"><span data-i="countryL"></span><div class="seg" id="country" role="radiogroup"></div></div><div class="pref"><span data-i="langL"></span><div class="seg" id="lang" role="radiogroup"></div></div><div class="pref"><span data-i="toxoL"></span><div class="seg" id="toxo" role="radiogroup"></div></div></div>
   <div id="recallHist" aria-live="polite"></div>
   <h1 data-i="h1"></h1>
 
@@ -281,21 +282,25 @@ try{ country=localStorage.getItem("bumpy-country")||""; }catch(e){}
 if(!COUNTRIES[country]){ const nl=(navigator.language||"").toLowerCase(); country=/-gb$/.test(nl)||nl==="en"?"uk":nl.startsWith("de")?"de":"fr"; }
 const $=id=>document.getElementById(id), res=$("result");
 function applyLang(){
-  document.documentElement.lang=lang; $("lang").value=lang;
+  document.documentElement.lang=lang; seg("lang",[["fr","Français"],["en","English"],["de","Deutsch"]],lang);
   document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
   document.querySelectorAll("[data-ih]").forEach(e=>e.innerHTML=t(e.dataset.ih));
   $("q").placeholder=t("ph"); $("q").setAttribute("aria-label",t("ph"));
   $("shoot").setAttribute("aria-label",t("shootT"));
-  $("country").innerHTML=Object.keys(COUNTRIES).map(c=>`<option value="${c}">${COUNTRIES[c][lang]}</option>`).join(""); $("country").value=country;
+  seg("country",Object.keys(COUNTRIES).map(c=>[c,COUNTRIES[c][lang]]),country);
   $("srcList").innerHTML=COUNTRY_SRC[country];
-  $("toxo").innerHTML=[["unk","toxoU"],["yes","toxoY"],["no","toxoN"]].map(([v,k])=>`<option value="${v}">${esc(t(k))}</option>`).join(""); $("toxo").value=toxo;
+  seg("toxo",[["yes",t("toxoY")],["no",t("toxoN")],["unk",t("toxoU")]],toxo);
   drawRecallHist();
   $("chips").innerHTML=CHIP_IDX.map((fi,i)=>`<button class="chip" type="button" data-food="${fi}">${esc(t("chips")[i])}</button>`).join("");
   drawHist(); if(last) redraw();
 }
-$("toxo").addEventListener("change",e=>{ toxo=e.target.value; try{localStorage.setItem("bumpy-toxo",toxo)}catch(x){} if(last) redraw(); });
-$("country").addEventListener("change",e=>{ country=e.target.value; try{localStorage.setItem("bumpy-country",country)}catch(x){} applyLang(); });
-$("lang").addEventListener("change",e=>{ lang=e.target.value; try{localStorage.setItem("bumpy-lang",lang)}catch(x){} applyLang(); });
+// Choix en pastilles (une par option)
+function seg(id,opts,cur){ $(id).innerHTML=opts.map(([v,l])=>`<button type="button" role="radio" data-v="${v}" aria-checked="${v===cur}">${esc(l)}</button>`).join(""); }
+const pick=(id,fn)=>$(id).addEventListener("click",e=>{ const b=e.target.closest("button[data-v]"); if(b) fn(b.dataset.v); });
+const save=(k,v)=>{ try{localStorage.setItem(k,v)}catch(x){} };
+pick("toxo",v=>{ toxo=v; save("bumpy-toxo",v); seg("toxo",[["yes",t("toxoY")],["no",t("toxoN")],["unk",t("toxoU")]],toxo); if(last) redraw(); });
+pick("country",v=>{ country=v; save("bumpy-country",v); applyLang(); });
+pick("lang",v=>{ lang=v; save("bumpy-lang",v); applyLang(); });
 
 const norm=s=>(s||"").toLowerCase().replace(/œ/g,"oe").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ß/g,"ss").replace(/\s+/g," ").trim();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
