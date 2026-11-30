@@ -58,8 +58,9 @@ input[type=search]{flex:1;font:inherit;font-size:16px;padding:12px 14px;border-r
 @media(prefers-reduced-motion:reduce){.spin{animation:none}}
 .ask{margin-top:12px;font-size:14px;color:var(--soft)}
 h3{font-size:17px;margin:28px 0 8px}
-.hist{list-style:none;padding:0;margin:0}.hist li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
-.hist li span:last-child{flex:none;align-self:flex-start;white-space:nowrap}.lvl.unk{background:var(--unkbg);color:var(--unk)}
+.hist{list-style:none;padding:0;margin:0}.hist li{border-bottom:1px solid var(--line)}.hist-old{display:flex;justify-content:space-between;gap:10px;padding:10px 0;font-size:15px}.hist li.empty{padding:10px 0;font-size:15px}
+.hist button{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%;min-height:48px;padding:10px 0;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;text-align:start;cursor:pointer}.hist button:hover .hn{text-decoration:underline}.hist .hn small{display:block;color:var(--soft);font-size:13px}
+.hist button .lvl{flex:none;white-space:nowrap}.lvl.unk{background:var(--unkbg);color:var(--unk)}
 .empty{color:var(--soft);font-size:14px}
 .notice{margin-top:28px;padding:16px;border-radius:18px;background:var(--unkbg);font-size:14px}
 .notice b{display:block;margin-bottom:4px}
@@ -431,7 +432,7 @@ function render(d){
   last=d; const {name,level}=redraw();
   if(d.kind==="food"||d.facts) track(`verdict/${country}/${level}/${d.kind==="food"?"liste":d.src==="Open Food Facts"?"code-barres":"photo-ou-texte"}`,"Verdict");
   res.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
-  if(name) saveHist(name,level,d.code);
+  if(name&&!d.fromHist) saveHist(name,level,d);
   if(d.code&&!d.recall) checkRecall([d.code]).then(list=>{ if(list[0]&&last===d){ d.recall=list[0]; redraw(); track("rappel/affiche","Rappel affiché"); } });
 }
 function loading(k,img,extra){ last=null; res.innerHTML=`<div class="card">${img?`<img class="preview" src="${img}" alt="">`:""}<div class="loading"><div class="spin"></div><span>${esc(t(k)+(extra?" "+extra:""))}</span></div></div>`; }
@@ -463,8 +464,14 @@ res.addEventListener("click",e=>{
 // ---------- Historique (sur le téléphone uniquement) ----------
 const HK="bumpy-hist";
 function getHist(){ try{return JSON.parse(localStorage.getItem(HK))||[]}catch(e){return []} }
-function saveHist(name,level,code){ try{ const h=getHist().filter(x=>x.n!==name); h.unshift(code?{n:name,l:level,c:code}:{n:name,l:level}); localStorage.setItem(HK,JSON.stringify(h.slice(0,8))); }catch(e){} drawHist(); }
-function drawHist(){ const h=getHist(); $("hist").innerHTML=h.length?h.map(x=>`<li><span>${esc(x.n)}</span><span class="lvl ${esc(x.l)}">${esc(SYM[x.l]?t("v_"+x.l):"")}</span></li>`).join(""):`<li class="empty">${esc(t("histEmpty"))}</li>`; }
+function saveHist(name,level,d){ try{ const keep={...d}; delete keep.img; delete keep.recall; delete keep.fromHist;
+  const h=getHist().filter(x=>x.n!==name); h.unshift({n:name,l:level,c:d&&d.code||undefined,t:Date.now(),d:keep}); localStorage.setItem(HK,JSON.stringify(h.slice(0,15))); }catch(e){} drawHist(); }
+function openHist(k){ const x=getHist()[k]; if(!x||!x.d) return; const d={...x.d,fromHist:true}; last=d; redraw();
+  res.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
+  if(d.code) checkRecall([d.code]).then(l=>{ if(l[0]&&last===d){ d.recall=l[0]; redraw(); } }); }
+function drawHist(){ const h=getHist(); const fmt=ts=>{ try{ return new Date(ts).toLocaleDateString(lang,{day:"numeric",month:"short"}); }catch(e){ return ""; } };
+  $("hist").innerHTML=h.length?h.map((x,k)=>`<li>${x.d?`<button type="button" data-h="${k}">`:`<div class="hist-old">`}<span class="hn">${esc(x.n)}${x.t?`<small>${esc(fmt(x.t))}</small>`:""}</span><span class="lvl ${esc(x.l)}">${esc(SYM[x.l]?t("v_"+x.l):"")}</span>${x.d?"</button>":"</div>"}</li>`).join(""):`<li class="empty">${esc(t("histEmpty"))}</li>`; }
+$("hist").addEventListener("click",e=>{ const b=e.target.closest("[data-h]"); if(b) openHist(+b.dataset.h); });
 
 // ---------- Partager un verdict ----------
 async function shareVerdict(btn){
@@ -570,7 +577,8 @@ $("menuFile").addEventListener("change",async e=>{
   if(hosted){ try{ lines=menuLines(await ocrMenu(blob)); }catch(err){ lines=null; } }
   if(!lines||!lines.length){ const s=await getSample(); if(s){ try{ lines=(await claudeMenu(s,blob)).slice(0,60); }catch(err){} } }
   if(lines===null) return render({kind:"facts",img:url,raw:[],level:"unk",note:[{k:hosted?"menuFail":"menuUnavail"}],src:"menu"});
-  last={kind:"menu",img:url,lines,src:"menu"}; drawMenu(last); track("menu/"+country,"Menu analysé");
+  last={kind:"menu",img:url,lines,src:"menu"}; const {level:ml}=drawMenu(last); track("menu/"+country,"Menu analysé");
+  if(lines.length) saveHist(t("menuTitle")+" · "+lines[0].split(",")[0].slice(0,40),ml,last);
   res.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
 });
 
